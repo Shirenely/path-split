@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A path-split application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/path-split.exe %u
+Terminal=false
+Type=Application
+Icon=path-split.exe
+Categories=Utility;
+StartupWMClass=path-split.exe
+
+ 

@@ -105,7 +105,7 @@ const onMenuClick = (event: MouseEvent) => {
   color: #73767a;
   transform: translate(50%, -10%);
   background: transparent;
-  transition: transform 0.3s ease-in, color 0.3s ease, font-size 0.3s ease-in;
+  transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in;
   will-change: transform, color, font-size;
 }
 .config-input:hover ~ .config-label{
@@ -113,11 +113,12 @@ const onMenuClick = (event: MouseEvent) => {
   background-color: #ffffff;
   transform: translate(30%,-110%);
   color: #b88230;
-
 }
 
-
-
-
+:global(input[type="number"]::-webkit-inner-spin-button),
+:global(input[type="number"]::-webkit-outer-spin-button) {
+  -webkit-appearance: none;
+  margin: 0;
+}
 </style>
 

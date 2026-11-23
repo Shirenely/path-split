@@ -14,8 +14,9 @@
        <el-card>
          <div class="config">
            <div class="config-item">
-             <el-input type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
-             <el-button>Submit</el-button>
+             <el-input class="config-input" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
+             <label class="config-label">监听端口</label>
+             <el-button class="config-button" >Submit</el-button>
            </div>
          </div>
        </el-card>
@@ -73,7 +74,8 @@ const onMenuClick = (event: MouseEvent) => {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.5rem;
+  margin-top: 1rem;
+  border-radius: 1rem;
 }
 .config-item{
   display: flex;
@@ -82,10 +84,33 @@ const onMenuClick = (event: MouseEvent) => {
   padding: 0 5rem;
   justify-content: space-between;
 }
+.config-item :deep(.el-input__wrapper:hover){
+  box-shadow: 0 0 0 1px #b88230 inset;
+}
+
 .config-item .el-input{
   width: 100%;
   max-width: 160px;
+  position: relative;
 }
+.config-label{
+  position: absolute;
+  font-size: 16px;
+  pointer-events: none;
+  padding: 0;
+  color: #73767a;
+  transform: translate(50%, -10%);
+  background: transparent;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+.config-input:hover ~ .config-label{
+  font-size: 12px;
+  background-color: #ffffff;
+  transform: translate(30%,-110%);
+  color: #b88230;
+
+}
+
 
 
 

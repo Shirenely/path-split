@@ -17,6 +17,12 @@
            <label class="input-style" :class="{ 'is-active': count }"/>
          </div>
         <hr style="margin-top: 1rem"/>
+        <el-form :model="formData">
+           <el-form-item v-for="item in formData" :key="item.id">
+             <el-input v-model="item.prefix" placeholder="pr"></el-input>
+             <el-input v-model="item.port" placeholder="port"></el-input>
+           </el-form-item>
+        </el-form>
       </el-card>
     </div>
   </el-container>
@@ -25,8 +31,21 @@
 <script setup lang="ts">
 import {ref} from "vue";
 import {Window} from "@wailsio/runtime";
+interface FormData {
+  id: number;
+  port: number;
+  prefix: string;
+}
+
 const isFullScreen = ref<boolean>(false)
 const count = ref<number>(1)
+const formData = ref<FormData[]>([
+    {
+      id: 1,
+      port: 8080,
+      prefix: "/api",
+    },
+])
 
 const toggleFullScreen = async () => {
   await Window.ToggleMaximise()
@@ -128,8 +147,27 @@ const onMenuClick = (event: MouseEvent) => {
   transform: translateY(-50%);
 }
 
+.el-form-item{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+}
 
-
+.el-form-item :deep(.el-form-item__content){
+  width: 100%;
+  gap: 10vw;
+}
+.el-form-item .el-input{
+  flex: 1 1 0;
+  width: auto;
+  max-width: 320px;
+}
+.el-form-item :deep(.el-input__wrapper){
+  height: 2.5rem;
+  border-radius: 16px;
+}
 
 </style>
 

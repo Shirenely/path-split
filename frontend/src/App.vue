@@ -16,8 +16,20 @@
            <div class="config-item">
              <el-input class="config-input" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
              <label class="config-label">监听端口</label>
-             <el-button class="config-button" >Submit</el-button>
+             <el-button class="config-button" >添加映射</el-button>
            </div>
+         </div>
+         <hr>
+         <div class="map">
+           <el-table :data="formData">
+             <el-table-column align="center" label="前缀" prop="prefix"></el-table-column>
+             <el-table-column align="center" label="端口" prop="port"></el-table-column>
+             <el-table-column align="center" label="操作" prop="action">
+               <template #default="scope">
+                 <el-button size="small" type="danger" :icon="Delete"></el-button>
+               </template>
+             </el-table-column>
+           </el-table>
          </div>
        </el-card>
     </div>
@@ -27,7 +39,7 @@
 <script setup lang="ts">
 import {ref} from "vue";
 import {Window} from "@wailsio/runtime";
-import {CloseBold, CopyDocument, FullScreen, SemiSelect} from "@element-plus/icons-vue";
+import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
 interface FormData {
   id: number;
   port: number;
@@ -75,6 +87,7 @@ const onMenuClick = (event: MouseEvent) => {
   flex-direction: column;
   gap: 0.5rem;
   margin-top: 1rem;
+  padding-bottom: 0.5rem;
   border-radius: 1rem;
 }
 .config-item{

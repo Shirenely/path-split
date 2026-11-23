@@ -87,6 +87,10 @@ const onMenuClick = (event: MouseEvent) => {
 .config-item :deep(.el-input__wrapper:hover){
   box-shadow: 0 0 0 1px #b88230 inset;
 }
+.config-item :deep(.el-input__wrapper){
+  border-radius: 16px;
+}
+
 
 .config-item .el-input{
   width: 100%;
@@ -97,11 +101,12 @@ const onMenuClick = (event: MouseEvent) => {
   position: absolute;
   font-size: 16px;
   pointer-events: none;
-  padding: 0;
+  padding: 0  0.5rem;
   color: #73767a;
   transform: translate(50%, -10%);
   background: transparent;
-  transition: transform 0.3s ease, color 0.3s ease;
+  transition: transform 0.3s ease-in, color 0.3s ease, font-size 0.3s ease-in;
+  will-change: transform, color, font-size;
 }
 .config-input:hover ~ .config-label{
   font-size: 12px;

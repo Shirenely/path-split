@@ -13,6 +13,12 @@
     padding: 0 5rem;
     justify-content: space-between;
 }
+.config-box{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
 .config-item :deep(.el-input__wrapper:hover),
 .config-item :deep(.el-input__wrapper.is-focus),
 .config-item .config-input.is-active  :deep(.el-input__wrapper){

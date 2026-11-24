@@ -14,8 +14,11 @@
        <el-card>
          <div class="config">
            <div class="config-item">
-             <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
-             <label class="config-label"  >监听端口</label>
+             <div class="config-box">
+               <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
+               <label class="config-label"  >监听端口</label>
+               <el-switch v-model="start" inline-prompt active-text="运行中" inactive-text="未运行" style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" />
+             </div>
              <div>
                <el-button class="config-button" @click="addMapping()">添加映射</el-button>
                <el-button class="config-button" @click="addMapping()">保存</el-button>
@@ -71,7 +74,7 @@
 import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
-import {addMapping, formData,isFullScreen} from "./data/config.data";
+import {addMapping, formData, isFullScreen, count, start} from "./data/config.data";
 
 
 const toggleFullScreen = async () => {

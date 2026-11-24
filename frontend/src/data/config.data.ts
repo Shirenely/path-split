@@ -8,6 +8,7 @@ export interface FormData {
 }
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
+export const start = ref<boolean>(false)
 export const formData = ref<FormData[]>([
     {
         id: 1,

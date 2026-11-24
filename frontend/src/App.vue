@@ -111,7 +111,7 @@ const onMenuClick = (event: MouseEvent) => {
 }
 .map{
   flex: 0 0 auto;
-  min-height: 40%;
+  max-height: 40%;
 }
 .log-view{
   flex: 1;

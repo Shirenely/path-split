@@ -54,7 +54,7 @@
 <script setup lang="ts">
 import {ref} from "vue";
 import {Window} from "@wailsio/runtime";
-import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect, View} from "@element-plus/icons-vue";
+import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
 interface FormData {
   id: number;

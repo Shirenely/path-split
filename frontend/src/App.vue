@@ -16,14 +16,22 @@
            <div class="config-item">
              <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
              <label class="config-label"  >监听端口</label>
-             <el-button class="config-button">添加映射</el-button>
+             <el-button class="config-button" @click="addMapping()">添加映射</el-button>
            </div>
          </div>
          <hr>
          <div class="map">
            <el-table :data="formData">
-             <el-table-column align="center" label="前缀" prop="prefix"></el-table-column>
-             <el-table-column align="center" label="端口" prop="port"></el-table-column>
+             <el-table-column align="center" label="前缀" prop="prefix">
+               <template #default="scope">
+                 <el-input class="config-input" :class="{'is-active': scope.row.prefix}" v-model="scope.row.prefix" placeholder=" "/>
+               </template>
+             </el-table-column>
+             <el-table-column align="center" label="端口" prop="port">
+               <template #default="scope">
+                 <el-input class="config-input" :class="{'is-active': scope.row.port}" v-model="scope.row.port" placeholder=" "/>
+               </template>
+             </el-table-column>
              <el-table-column align="center" label="操作" prop="action">
                <template #default="scope">
                  <el-button size="small" type="danger" :icon="Delete"></el-button>
@@ -52,25 +60,11 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from "vue";
 import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
-interface FormData {
-  id: number;
-  port: number;
-  prefix: string;
-}
+import {addMapping, formData,isFullScreen} from "./data/config.data";
 
-const isFullScreen = ref<boolean>(false)
-const count = ref<number>(1)
-const formData = ref<FormData[]>([
-    {
-      id: 1,
-      port: 8080,
-      prefix: "/api",
-    },
-])
 
 const toggleFullScreen = async () => {
   await Window.ToggleMaximise()
@@ -112,8 +106,14 @@ const onMenuClick = (event: MouseEvent) => {
 .map{
   flex: 0 0 auto;
   max-height: 40%;
+  overflow: auto;
+}
+.map :deep(.el-table__row .el-input__wrapper.is-focus),
+.map .el-input.is-active :deep(.el-input__wrapper){
+  box-shadow: 0 0 0 1px #b88230 inset;
 }
 .log-view{
+  margin-top: 1rem;
   flex: 1;
   min-height: 0;
   display: flex;

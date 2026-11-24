@@ -18,9 +18,9 @@ export const formData = ref<FormData[]>([
     },
 ])
 export const addMapping= async ()=>{
-    const lastIndex = formData.value.findLastIndex((item)=>item.id);
+    const last = formData.value.at(-1)
     formData.value.push({
-        id: formData.value[lastIndex].id+1,
+        id: (last?.id || 0) + 1,
         port: 0,
         prefix: "",
         status: false,

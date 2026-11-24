@@ -41,7 +41,7 @@
              <el-table-column align="center" label="响应状态" prop="ResponseStatus"></el-table-column>
              <el-table-column align="center" label="详情">
                <template #default="scope">
-                 <el-button size="small" :icon="View"></el-button>
+                 <el-button size="small" type="text">详情</el-button>
                </template>
              </el-table-column>
            </el-table>

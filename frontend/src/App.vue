@@ -17,7 +17,17 @@
              <div class="config-box">
                <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
                <label class="config-label"  >监听端口</label>
-               <el-switch v-model="start" inline-prompt active-text="运行中" inactive-text="未运行" style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" />
+               <el-switch v-model="start"
+                          inline-prompt active-text="运行中"
+                          inactive-text="未运行"
+                          style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949">
+                <template #active-action>
+                  <el-icon class="is-loading"><Loading /></el-icon>
+                </template>
+                <template #inactive-action>
+                  <el-icon><CloseBold /></el-icon>
+                </template>
+               </el-switch>
              </div>
              <div>
                <el-button class="config-button" @click="addMapping()">添加映射</el-button>
@@ -72,7 +82,7 @@
 
 <script setup lang="ts">
 import {Window} from "@wailsio/runtime";
-import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
+import {CloseBold, CopyDocument, Delete, FullScreen, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
 import {addMapping, formData, isFullScreen, count, start} from "./data/config.data";
 

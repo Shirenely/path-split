@@ -50,7 +50,8 @@
              </el-table-column>
              <el-table-column align="center" label="状态" prop="status">
                <template #default="scope">
-                 <el-tag v-if="scope.row.status" :round="true" type="success">{{ scope.row.status }}</el-tag>
+                 <el-tag v-if="scope.row.status" :round="true" type="success">运行中</el-tag>
+                  <el-tag v-else :round="true" type="danger">未运行</el-tag>
                </template>
              </el-table-column>
              <el-table-column align="center" label="操作" prop="action">

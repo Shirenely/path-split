@@ -31,6 +31,21 @@
              </el-table-column>
            </el-table>
          </div>
+         <div class="log-view">
+           <el-table :data="data" align="center">
+             <el-table-column align="center" label="时间" prop="Time"></el-table-column>
+             <el-table-column align="center" label="等级" prop="Level"></el-table-column>
+             <el-table-column align="center" label="前缀" prop="Prefix"></el-table-column>
+             <el-table-column align="center" label="映射" prop="Mapping"></el-table-column>
+             <el-table-column align="center" label="请求方法" prop="RequestMethod"></el-table-column>
+             <el-table-column align="center" label="响应状态" prop="ResponseStatus"></el-table-column>
+             <el-table-column align="center" label="详情">
+               <template #default="scope">
+                 <el-button size="small" :icon="View"></el-button>
+               </template>
+             </el-table-column>
+           </el-table>
+         </div>
        </el-card>
     </div>
   </el-container>
@@ -39,7 +54,8 @@
 <script setup lang="ts">
 import {ref} from "vue";
 import {Window} from "@wailsio/runtime";
-import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect} from "@element-plus/icons-vue";
+import {CloseBold, CopyDocument, Delete, FullScreen, SemiSelect, View} from "@element-plus/icons-vue";
+import {data} from "./data/log.data";
 interface FormData {
   id: number;
   port: number;
@@ -69,68 +85,42 @@ const onMenuClick = (event: MouseEvent) => {
 
 </script>
 <style scoped src="../src/control.css"/>
+<style scoped src="../src/config.css"/>
 <style scoped>
-:deep(.el-card__body){
-  padding: 0;
-}
 .card{
+  width: 100%;
   flex: 1;
-  width: 100%;
-}
-.el-card{
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-}
-.config{
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-bottom: 0.5rem;
-  border-radius: 1rem;
 }
-.config-item{
+.el-card{
+  border: none;
+  border-radius: 0;
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 5rem;
-  justify-content: space-between;
+  flex-direction: column;
 }
-.config-item :deep(.el-input__wrapper:hover),
-.config-item :deep(.el-input__wrapper.is-focus){
-  box-shadow: 0 0 0 1px #b88230 inset;
+:deep(.el-card__body){
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.config-item :deep(.el-input__wrapper){
-  border-radius: 16px;
+.map{
+  flex: 0 0 auto;
 }
-.config-item .el-input{
+.log-view{
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.log-view .el-table{
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  max-width: 160px;
-  position: relative;
-}
-.config-label{
-  position: absolute;
-  font-size: 16px;
-  pointer-events: none;
-  padding: 0  0.5rem;
-  color: #73767a;
-  transform: translate(40%, -10%);
-  background: transparent;
-  transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in;
-  will-change: transform, color, font-size;
-}
-.config-input:hover ~ .config-label{
-  font-size: 12px;
-  background-color: #ffffff;
-  transform: translate(30%,-110%);
-  color: #b88230;
-}
-
-:global(input[type="number"]::-webkit-inner-spin-button),
-:global(input[type="number"]::-webkit-outer-spin-button) {
-  -webkit-appearance: none;
-  margin: 0;
+  height: 100%;
 }
 </style>
-

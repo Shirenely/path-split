@@ -1,0 +1,50 @@
+.config{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-bottom: 0.5rem;
+    border-radius: 1rem;
+}
+.config-item{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 5rem;
+    justify-content: space-between;
+}
+.config-item :deep(.el-input__wrapper:hover),
+.config-item :deep(.el-input__wrapper.is-focus){
+    box-shadow: 0 0 0 1px #b88230 inset;
+}
+.config-item :deep(.el-input__wrapper){
+    border-radius: 16px;
+}
+.config-item .el-input{
+    width: 100%;
+    max-width: 160px;
+    position: relative;
+}
+.config-label{
+    position: absolute;
+    font-size: 16px;
+    pointer-events: none;
+    padding: 0  0.5rem;
+    color: #73767a;
+    transform: translate(40%, -10%);
+    background: transparent;
+    transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in;
+    will-change: transform, color, font-size;
+}
+.config-input:hover ~ .config-label{
+    font-size: 12px;
+    background-color: #ffffff;
+    transform: translate(30%,-110%);
+    color: #b88230;
+}
+
+:global(input[type="number"]::-webkit-inner-spin-button),
+:global(input[type="number"]::-webkit-outer-spin-button) {
+    -webkit-appearance: none;
+    margin: 0;
+}

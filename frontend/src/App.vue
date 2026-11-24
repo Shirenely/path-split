@@ -14,9 +14,9 @@
        <el-card>
          <div class="config">
            <div class="config-item">
-             <el-input class="config-input" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
-             <label class="config-label">监听端口</label>
-             <el-button class="config-button" >添加映射</el-button>
+             <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
+             <label class="config-label"  >监听端口</label>
+             <el-button class="config-button">添加映射</el-button>
            </div>
          </div>
          <hr>

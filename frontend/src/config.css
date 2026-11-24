@@ -14,7 +14,8 @@
     justify-content: space-between;
 }
 .config-item :deep(.el-input__wrapper:hover),
-.config-item :deep(.el-input__wrapper.is-focus){
+.config-item :deep(.el-input__wrapper.is-focus),
+.config-item .config-input.is-active  :deep(.el-input__wrapper){
     box-shadow: 0 0 0 1px #b88230 inset;
 }
 .config-item :deep(.el-input__wrapper){
@@ -36,7 +37,10 @@
     transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in,background-color 0.3s ease-in;
     will-change: transform, color, font-size;
 }
-.config-input:hover ~ .config-label{
+.config-input:hover ~ .config-label,
+.config-input:focus ~ .config-label,
+.config-input:has(input:focus) ~ .config-label,
+.config-input.is-active ~ .config-label{
     font-size: 12px;
     background-color: #ffffff;
     transform: translate(30%,-110%);

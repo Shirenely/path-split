@@ -37,6 +37,10 @@
     transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in,background-color 0.3s ease-in;
     will-change: transform, color, font-size;
 }
+.config-button{
+    border-radius: 16px;
+}
+
 .config-input:hover ~ .config-label,
 .config-input:focus ~ .config-label,
 .config-input:has(input:focus) ~ .config-label,

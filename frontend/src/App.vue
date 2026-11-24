@@ -33,7 +33,7 @@
          </div>
          <div class="log-view">
            <el-table :data="data" align="center">
-             <el-table-column align="center" label="时间" prop="Time"></el-table-column>
+             <el-table-column align="center" label="时间" width="160" prop="Time"></el-table-column>
              <el-table-column align="center" label="等级" prop="Level"></el-table-column>
              <el-table-column align="center" label="前缀" prop="Prefix"></el-table-column>
              <el-table-column align="center" label="映射" prop="Mapping"></el-table-column>

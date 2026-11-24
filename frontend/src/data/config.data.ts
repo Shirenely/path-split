@@ -18,9 +18,24 @@ export const formData = ref<FormData[]>([
     },
 ])
 export const addMapping= async ()=>{
+    const lastIndex = formData.value.findLastIndex((item)=>item.id);
     formData.value.push({
-        id: count.value,
-        port: null,
+        id: formData.value[lastIndex].id+1,
+        port: 0,
         prefix: "",
+        status: false,
     })
+}
+
+export const deleteMapping= async (id: number)=>{
+    const number = formData.value.findIndex((item)=>item.id === id);
+    if (number !== -1){
+        formData.value.splice(number, 1);
+    }
+    let newIndex = 0
+    formData.value.forEach((item, index)=>{
+        item.id = newIndex + 1
+        newIndex += 1;
+    })
+
 }

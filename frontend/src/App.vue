@@ -107,6 +107,7 @@ const onMenuClick = (event: MouseEvent) => {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  padding-top: 0;
 }
 .map{
   flex: 0 0 auto;

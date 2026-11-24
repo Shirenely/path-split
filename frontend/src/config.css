@@ -33,7 +33,7 @@
     color: #73767a;
     transform: translate(40%, -10%);
     background: transparent;
-    transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in;
+    transition: transform 0.3s ease-in, color 0.3s ease-in, font-size 0.3s ease-in,background-color 0.3s ease-in;
     will-change: transform, color, font-size;
 }
 .config-input:hover ~ .config-label{

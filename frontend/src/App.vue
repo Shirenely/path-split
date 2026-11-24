@@ -56,7 +56,7 @@
              </el-table-column>
              <el-table-column align="center" label="操作" prop="action">
                <template #default="scope">
-                 <el-button size="small" type="danger" :icon="Delete"></el-button>
+                 <el-button size="small" type="danger" :icon="Delete" @click="deleteMapping(scope.row.id)"></el-button>
                </template>
              </el-table-column>
            </el-table>
@@ -85,7 +85,7 @@
 import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
-import {addMapping, formData, isFullScreen, count, start} from "./data/config.data";
+import {addMapping, formData, isFullScreen, count, start, deleteMapping} from "./data/config.data";
 
 
 const toggleFullScreen = async () => {

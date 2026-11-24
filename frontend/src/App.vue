@@ -32,6 +32,11 @@
                  <el-input class="config-input" :class="{'is-active': scope.row.port}" v-model="scope.row.port" placeholder=" "/>
                </template>
              </el-table-column>
+             <el-table-column align="center" label="状态" prop="status">
+               <template #default="scope">
+                 <el-tag v-if="scope.row.status" :round="true" type="success">{{ scope.row.status }}</el-tag>
+               </template>
+             </el-table-column>
              <el-table-column align="center" label="操作" prop="action">
                <template #default="scope">
                  <el-button size="small" type="danger" :icon="Delete"></el-button>

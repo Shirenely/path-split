@@ -4,6 +4,7 @@ export interface FormData {
     id: number;
     port: number;
     prefix: string;
+    status: boolean;
 }
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
@@ -12,6 +13,7 @@ export const formData = ref<FormData[]>([
         id: 1,
         port: 8080,
         prefix: "/api",
+        status: true,
     },
 ])
 export const addMapping= async ()=>{

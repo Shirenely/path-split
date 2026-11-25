@@ -31,7 +31,7 @@
              </div>
              <div>
                <el-button class="config-button" @click="addMapping()">添加映射</el-button>
-               <el-button class="config-button" @click="addMapping()">保存</el-button>
+               <el-button class="config-button" @click="SaveConfig()">保存</el-button>
              </div>
            </div>
          </div>
@@ -45,7 +45,7 @@
              </el-table-column>
              <el-table-column align="center" label="端口" prop="port">
                <template #default="scope">
-                 <el-input class="config-input" :class="{'is-active': scope.row.port}" v-model="scope.row.port" placeholder=" "/>
+                 <el-input class="config-input" type="number" :class="{'is-active': scope.row.port}" v-model.number="scope.row.port" placeholder=" "/>
                </template>
              </el-table-column>
              <el-table-column align="center" label="状态" prop="status">
@@ -71,7 +71,7 @@
              <el-table-column align="center" label="响应状态" prop="ResponseStatus"></el-table-column>
              <el-table-column align="center" label="详情">
                <template #default="scope">
-                 <el-button size="small" type="text">详情</el-button>
+                 <el-link size="small" type="primary" :underline="'never'" >详情</el-link>
                </template>
              </el-table-column>
            </el-table>
@@ -86,6 +86,8 @@ import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
 import {addMapping, formData, isFullScreen, count, start, deleteMapping} from "./data/config.data";
+import {LoadConfig, SaveConfig} from "./api/config.api";
+import {onMounted} from "vue";
 
 
 const toggleFullScreen = async () => {
@@ -98,6 +100,10 @@ const onMenuClick = (event: MouseEvent) => {
   if (el.closest('.control') ) return
   toggleFullScreen()
 }
+
+onMounted(()=>{
+  LoadConfig()
+})
 
 </script>
 <style scoped src="../src/control.css"/>

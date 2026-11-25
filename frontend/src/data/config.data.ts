@@ -1,20 +1,22 @@
 import {ref} from "vue";
 
-export interface FormData {
+export interface Config {
     id: number;
     port: number;
     prefix: string;
-    status: boolean;
+    status?: boolean | null;
+    statusMessage?: string;
 }
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
 export const start = ref<boolean>(false)
-export const formData = ref<FormData[]>([
+export const formData = ref<Config[]>([
     {
         id: 1,
         port: 8080,
         prefix: "/api",
         status: true,
+        statusMessage: "",
     },
 ])
 export const addMapping= async ()=>{
@@ -24,6 +26,7 @@ export const addMapping= async ()=>{
         port: 0,
         prefix: "",
         status: false,
+        statusMessage: "",
     })
 }
 

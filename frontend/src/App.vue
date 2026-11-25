@@ -18,8 +18,9 @@
                <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model.number="count" placeholder=" " />
                <label class="config-label"  >监听端口</label>
                <el-switch v-model="start"
-                          inline-prompt active-text="运行中"
-                          inactive-text="未运行"
+                          inline-prompt :active-text="activeText"
+                          :inactive-text="inactiveText"
+                          @change="start ? StartListen() : Stop()"
                           style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949">
                 <template #active-action>
                   <el-icon class="is-loading"><Loading /></el-icon>
@@ -86,7 +87,15 @@ import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
 import {addMapping, formData, isFullScreen, count, start, deleteMapping} from "./data/config.data";
-import {LoadConfig, SaveConfig} from "./api/config.api";
+import {
+  activeText,
+  GetListen,
+  inactiveText,
+  LoadConfig,
+  SaveConfig,
+  StartListen,
+  Stop
+} from "./api/config.api";
 import {onMounted} from "vue";
 
 
@@ -103,6 +112,7 @@ const onMenuClick = (event: MouseEvent) => {
 
 onMounted(()=>{
   LoadConfig()
+  GetListen()
 })
 
 </script>

@@ -1,6 +1,10 @@
-import {count, formData} from "../data/config.data";
-import {LoadConfigs, SaveConfigs} from "../../bindings/changeme/app";
+import {count, formData, start} from "../data/config.data";
+import {LoadConfigs, SaveConfigs, Start, GetListenData, Close} from "../../bindings/changeme/app";
 import {ElMessage} from "element-plus";
+import {ref} from "vue";
+
+export const activeText = ref<string>("运行中")
+export const inactiveText = ref<string>("未启动")
 
 export const SaveConfig = async ()=>{
     const configData = {
@@ -22,4 +26,36 @@ export const LoadConfig = async ()=>{
     }
     formData.value = res.Data?.configs || []
     count.value = res.Data?.listenPort || 0
+}
+
+export const StartListen = async ()=>{
+    const res = await Start({listenPort: count.value, configs: formData.value})
+    if (res.Code !== 200){
+        ElMessage.error(res.Message)
+    }else {
+        ElMessage.success(res.Message)
+        start.value = res.Data.listenStatus
+        activeText.value = res.Data.listenMessage
+    }
+}
+
+export const Stop = async ()=>{
+    const res = await Close()
+    if (res.Code !== 200){
+        ElMessage.error(res.Data.listenMessage)
+    }else {
+        ElMessage.success(res.Message)
+        start.value = res.Data.listenStatus
+        inactiveText.value = res.Data.listenMessage
+    }
+}
+
+export const GetListen = async ()=>{
+    const res = await GetListenData()
+    start.value = res.Data.listenStatus
+    if (res.Data.listenStatus){
+    activeText.value = res.Data.listenMessage
+    }else {
+        inactiveText.value = res.Data.listenMessage
+    }
 }

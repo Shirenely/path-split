@@ -28,13 +28,17 @@ func (app *App) Start(config types.ConfigData) utils.Result[types.Listen] {
 	if !start.ListenStatus {
 		return utils.Error[types.Listen](4001, start.ListenMessage)
 	}
-	return utils.Success[types.Listen](start, start.ListenMessage)
+	return utils.Success[types.Listen](start, "启动成功")
 }
 
 func (app *App) Close() utils.Result[types.Listen] {
 	stop := types.Close()
-	if !stop.ListenStatus {
+	if stop.ListenStatus {
 		return utils.Error[types.Listen](4001, stop.ListenMessage)
 	}
-	return utils.Success[types.Listen](stop, stop.ListenMessage)
+	return utils.Success[types.Listen](stop, "已停止")
+}
+
+func (app *App) GetListenData() utils.Result[types.Listen] {
+	return utils.Success[types.Listen](types.GetListenData(), "Get listen data successfully")
 }

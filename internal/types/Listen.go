@@ -72,7 +72,7 @@ func StartListen(configs ConfigData) error {
 	}
 
 	ListenData.ListenStatus = true
-	ListenData.ListenMessage = "监听成功"
+	ListenData.ListenMessage = "运行中"
 	ListenLn = listen
 	go http.Serve(listen, nil)
 	return nil
@@ -81,7 +81,7 @@ func StartListen(configs ConfigData) error {
 func Start(configs ConfigData) Listen {
 	_ = StartListen(configs)
 	if ListenData == nil {
-		return Listen{ListenPort: configs.ListenPort, ListenStatus: false, ListenMessage: "监听失败"}
+		return Listen{ListenPort: configs.ListenPort, ListenStatus: false, ListenMessage: "启动失败"}
 	}
 	return *ListenData
 }
@@ -95,7 +95,14 @@ func Close() Listen {
 		ListenLn.Close()
 		ListenLn = nil
 		ListenData = nil
-		return Listen{ListenPort: port, ListenStatus: false, ListenMessage: "已关闭"}
+		return Listen{ListenPort: port, ListenStatus: false, ListenMessage: "未启动"}
 	}
-	return Listen{ListenPort: port, ListenStatus: false, ListenMessage: "已关闭"}
+	return Listen{ListenPort: port, ListenStatus: false, ListenMessage: "未启动"}
+}
+
+func GetListenData() Listen {
+	if ListenData == nil {
+		return Listen{ListenPort: 0, ListenStatus: false, ListenMessage: "未启动"}
+	}
+	return *ListenData
 }

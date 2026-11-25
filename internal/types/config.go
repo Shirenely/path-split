@@ -44,22 +44,22 @@ func SaveConfig(configs ConfigData) (bool, error) {
 	return true, nil
 }
 
-func LoadConfig() ([]Config, error) {
+func LoadConfig() (ConfigData, error) {
 	file, err := os.ReadFile(CONFIG_URL)
 	if err != nil {
-		return nil, err
+		return ConfigData{}, err
 	}
-	var configs []Config
-	err = json.Unmarshal(file, &configs)
+	var configData ConfigData
+	err = json.Unmarshal(file, &configData)
 	if err != nil {
-		return nil, err
+		return ConfigData{}, err
 	}
-	for i := range configs {
-		flag, message := validateMapping(configs[i].Port)
-		configs[i].Status = &flag
-		configs[i].StatusMessage = message
+	for i := range configData.Configs {
+		flag, message := validateMapping(configData.Configs[i].Port)
+		configData.Configs[i].Status = &flag
+		configData.Configs[i].StatusMessage = message
 	}
-	return configs, nil
+	return configData, nil
 }
 
 // validateMapping 检测映射端口状态

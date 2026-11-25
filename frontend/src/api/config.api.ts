@@ -20,5 +20,6 @@ export const LoadConfig = async ()=>{
     if (res.Code !== 200){
         ElMessage.error(res.Message)
     }
-    formData.value = res.Data || [];
+    formData.value = res.Data?.configs || []
+    count.value = res.Data?.listenPort || 0
 }

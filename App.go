@@ -15,11 +15,26 @@ func (app *App) SaveConfigs(config types.ConfigData) utils.Result[bool] {
 	return utils.Success(result, "Configs saved successfully")
 }
 
-func (app *App) LoadConfigs() utils.Result[[]types.Config] {
+func (app *App) LoadConfigs() utils.Result[types.ConfigData] {
 	result, err := types.LoadConfig()
 	if err != nil {
-		return utils.Error[[]types.Config](4001, "Failed to load configs, err: "+err.Error())
+		return utils.Error[types.ConfigData](4001, "Failed to load configs, err: "+err.Error())
 	}
-	return utils.Success(result, "Configs loaded successfully")
+	return utils.Success[types.ConfigData](result, "Configs loaded successfully")
+}
 
+func (app *App) Start(config types.ConfigData) utils.Result[types.Listen] {
+	start := types.Start(config)
+	if !start.ListenStatus {
+		return utils.Error[types.Listen](4001, start.ListenMessage)
+	}
+	return utils.Success[types.Listen](start, start.ListenMessage)
+}
+
+func (app *App) Close() utils.Result[types.Listen] {
+	stop := types.Close()
+	if !stop.ListenStatus {
+		return utils.Error[types.Listen](4001, stop.ListenMessage)
+	}
+	return utils.Success[types.Listen](stop, stop.ListenMessage)
 }

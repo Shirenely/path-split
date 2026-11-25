@@ -14,15 +14,7 @@ export interface ConfigData {
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
 export const start = ref<boolean>(false)
-export const formData = ref<Config[]>([
-    {
-        id: 1,
-        port: 8080,
-        prefix: "/api",
-        status: true,
-        statusMessage: "",
-    },
-])
+export const formData = ref<Config[]>([])
 export const addMapping= async ()=>{
     const last = formData.value.at(-1)
     formData.value.push({

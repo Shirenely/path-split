@@ -38,7 +38,7 @@
          </div>
          <hr>
          <div class="map">
-           <el-table :data="formData">
+           <el-table :data="formData" :row-key="row => row.id">
              <el-table-column align="center" label="前缀" prop="prefix">
                <template #default="scope">
                  <el-input class="config-input" :class="{'is-active': scope.row.prefix}" v-model="scope.row.prefix" placeholder=" "/>
@@ -51,8 +51,7 @@
              </el-table-column>
              <el-table-column align="center" label="状态" prop="status">
                <template #default="scope">
-                 <el-tag v-if="scope.row.status" :round="true" type="success">运行中</el-tag>
-                  <el-tag v-else :round="true" type="danger">未运行</el-tag>
+                 <el-tag :round="true" :type="scope.row.status ? 'success' : 'danger'">{{ scope.row.status ? '运行中' : '未运行' }}</el-tag>
                </template>
              </el-table-column>
              <el-table-column align="center" label="操作" prop="action">

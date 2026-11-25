@@ -17,6 +17,7 @@ export const SaveConfig = async ()=>{
     }else {
         ElMessage.success(res.Message)
     }
+    await LoadConfig()
 }
 
 export const LoadConfig = async ()=>{
@@ -26,6 +27,7 @@ export const LoadConfig = async ()=>{
     }
     formData.value = res.Data?.configs || []
     count.value = res.Data?.listenPort || 0
+    await GetListen()
 }
 
 export const StartListen = async ()=>{
@@ -37,6 +39,7 @@ export const StartListen = async ()=>{
         start.value = res.Data.listenStatus
         activeText.value = res.Data.listenMessage
     }
+    await GetListen()
 }
 
 export const Stop = async ()=>{

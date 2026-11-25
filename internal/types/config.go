@@ -25,7 +25,7 @@ type ConfigData struct {
 
 const (
 	CONFIG_URL = "config.json"
-	LOCAL_HOST = "http://127.0.0.1"
+	LOCAL_HOST = "127.0.0.1"
 )
 
 func SaveConfig(configs ConfigData) (bool, error) {

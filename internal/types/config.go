@@ -18,16 +18,21 @@ type Config struct {
 	StatusMessage string `json:"statusMessage,omitempty"`
 }
 
+type ConfigData struct {
+	ListenPort int      `json:"listenPort"`
+	Configs    []Config `json:"configs"`
+}
+
 const (
 	CONFIG_URL = "config.json"
 	LOCAL_HOST = "http://127.0.0.1"
 )
 
-func SaveConfig(configs []Config) (bool, error) {
+func SaveConfig(configs ConfigData) (bool, error) {
 	data, err := json.MarshalIndent(configs, "", "    ")
-	for i := range configs {
-		configs[i].StatusMessage = "unknown"
-		configs[i].Status = nil
+	for i := range configs.Configs {
+		configs.Configs[i].StatusMessage = "unknown"
+		configs.Configs[i].Status = nil
 	}
 	if err != nil {
 		return false, err

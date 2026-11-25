@@ -15,7 +15,7 @@
          <div class="config">
            <div class="config-item">
              <div class="config-box">
-               <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model="count" placeholder=" " />
+               <el-input class="config-input" :class="{'is-active': count > 0}" type="number" :min="1" :max="65536" v-model.number="count" placeholder=" " />
                <label class="config-label"  >监听端口</label>
                <el-switch v-model="start"
                           inline-prompt active-text="运行中"

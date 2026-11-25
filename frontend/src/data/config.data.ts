@@ -7,6 +7,10 @@ export interface Config {
     status?: boolean | null;
     statusMessage?: string;
 }
+export interface ConfigData {
+    listenPort: number;
+    configs: Config[];
+}
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
 export const start = ref<boolean>(false)

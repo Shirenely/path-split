@@ -7,7 +7,7 @@ import (
 
 type App struct{}
 
-func (app *App) SaveConfigs(config []types.Config) utils.Result[bool] {
+func (app *App) SaveConfigs(config types.ConfigData) utils.Result[bool] {
 	result, err := types.SaveConfig(config)
 	if err != nil {
 		return utils.Error[bool](4001, "Failed to save configs, err: "+err.Error())

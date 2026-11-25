@@ -24,7 +24,7 @@ const (
 )
 
 func SaveConfig(configs []Config) (bool, error) {
-	data, err := json.Marshal(configs)
+	data, err := json.MarshalIndent(configs, "", "    ")
 	for i := range configs {
 		configs[i].StatusMessage = "unknown"
 		configs[i].Status = nil

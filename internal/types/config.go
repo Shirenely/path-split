@@ -8,8 +8,10 @@ import (
 	"time"
 )
 
+// ListenPort 监听端口类型
 type ListenPort int
 
+// Config 配置结构
 type Config struct {
 	ID            int    `json:"id"`
 	Prefix        string `json:"prefix"`
@@ -20,16 +22,19 @@ type Config struct {
 	StatusMessage string `json:"statusMessage,omitempty"`
 }
 
+// ConfigData 配置数据结构
 type ConfigData struct {
 	ListenPort int      `json:"listenPort"`
 	Configs    []Config `json:"configs"`
 }
 
+// 配置文件常量
 const (
 	CONFIG_URL = "config.json"
 	LOCAL_HOST = "127.0.0.1"
 )
 
+// SaveConfig 保存配置文件
 func SaveConfig(configs ConfigData) (bool, error) {
 	data, err := json.MarshalIndent(configs, "", "    ")
 	for i := range configs.Configs {
@@ -46,6 +51,7 @@ func SaveConfig(configs ConfigData) (bool, error) {
 	return true, nil
 }
 
+// LoadConfig 读取配置文件
 func LoadConfig() (ConfigData, error) {
 	file, err := os.ReadFile(CONFIG_URL)
 	if err != nil {

@@ -9,23 +9,27 @@ import (
 	"syscall"
 )
 
+// Listen 监听结构体
 type Listen struct {
 	ListenPort    int    `json:"listenPort"`
 	ListenStatus  bool   `json:"listenStatus"`
 	ListenMessage string `json:"listenMessage"`
 }
 
+// 错误常量
 const (
 	PortInUse     syscall.Errno = 10048
 	PortProtected syscall.Errno = 10013
 	PortNotAvail  syscall.Errno = 10049
 )
 
+// 全局变量
 var (
 	ListenData *Listen
 	ListenLn   net.Listener
 )
 
+// StartListen 启动监听
 func StartListen(configs ConfigData) error {
 	ListenData = &Listen{
 		ListenPort:    configs.ListenPort,
@@ -78,6 +82,7 @@ func StartListen(configs ConfigData) error {
 	return nil
 }
 
+// Start 启动
 func Start(configs ConfigData) Listen {
 	_ = StartListen(configs)
 	if ListenData == nil {
@@ -86,6 +91,7 @@ func Start(configs ConfigData) Listen {
 	return *ListenData
 }
 
+// Close 关闭
 func Close() Listen {
 	port := 0
 	if ListenData != nil {
@@ -99,6 +105,8 @@ func Close() Listen {
 	}
 	return Listen{ListenPort: port, ListenStatus: false, ListenMessage: "未启动"}
 }
+
+// GetListenData 获取监听数据
 
 func GetListenData() Listen {
 	if ListenData == nil {

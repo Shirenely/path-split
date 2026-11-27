@@ -2,9 +2,10 @@ package types
 
 import (
 	"encoding/json"
-	"net"
+	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -31,7 +32,7 @@ type ConfigData struct {
 // 配置文件常量
 const (
 	CONFIG_URL = "config.json"
-	LOCAL_HOST = "127.0.0.1"
+	LOCAL_HOST = "http://127.0.0.1"
 )
 
 // SaveConfig 保存配置文件
@@ -63,7 +64,7 @@ func LoadConfig() (ConfigData, error) {
 		return ConfigData{}, err
 	}
 	for i := range configData.Configs {
-		flag, message := validateMapping(configData.Configs[i].Port)
+		flag, message := validateMapping(configData.Configs[i])
 		configData.Configs[i].Status = &flag
 		configData.Configs[i].StatusMessage = message
 	}
@@ -71,15 +72,22 @@ func LoadConfig() (ConfigData, error) {
 }
 
 // validateMapping 检测映射端口状态
-func validateMapping(mapping int) (bool, string) {
-	if mapping < 1 || mapping > 65535 {
-		return false, "非法端口"
+func validateMapping(config Config) (bool, string) {
+	if config.Target != "" && !strings.HasSuffix(config.Target, "http") {
+		if _, err := os.Stat(config.Target); err != nil {
+			return false, "目标路径不存在"
+		}
+		return true, "正常"
 	}
-	timeout, err := net.DialTimeout("tcp", LOCAL_HOST+":"+strconv.Itoa(mapping), 10*time.Second)
+
+	url := LOCAL_HOST + ":" + strconv.Itoa(config.Port)
+	if config.Target != "" {
+		url = config.Target
+	}
+	response, err := (&http.Client{Timeout: 2 * time.Second}).Head(url)
 	if err != nil {
 		return false, "无服务"
 	}
-	defer timeout.Close()
-
+	defer response.Body.Close()
 	return true, "正常"
 }

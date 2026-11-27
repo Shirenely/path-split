@@ -69,7 +69,7 @@
              </el-table-column>
              <el-table-column align="center" label="状态" prop="status">
                <template #default="scope">
-                 <el-tag :round="true" :type="scope.row.status ? 'success' : 'danger'">{{ scope.row.status ? '运行中' : '未运行' }}</el-tag>
+                 <el-tag :round="true" :type="scope.row.status ? 'success' : 'danger'">{{scope.row.statusMessage}}</el-tag>
                </template>
              </el-table-column>
              <el-table-column align="center" label="操作" prop="action">

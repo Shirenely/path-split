@@ -14,6 +14,8 @@ type Config struct {
 	ID            int    `json:"id"`
 	Prefix        string `json:"prefix"`
 	Port          int    `json:"port"`
+	Target        string `json:"target,omitempty"`
+	Strip         *bool  `json:"strip,omitempty"`
 	Status        *bool  `json:"status,omitempty"`
 	StatusMessage string `json:"statusMessage,omitempty"`
 }

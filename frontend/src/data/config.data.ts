@@ -4,6 +4,8 @@ export interface Config {
     id: number;
     port: number;
     prefix: string;
+    target?: string;
+    strip?: boolean | null;
     status?: boolean | null;
     statusMessage?: string;
 }
@@ -21,6 +23,8 @@ export const addMapping= async ()=>{
         id: (last?.id || 0) + 1,
         port: 0,
         prefix: "",
+        target:"",
+        strip:false,
         status: false,
         statusMessage: "",
     })

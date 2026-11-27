@@ -49,6 +49,24 @@
                  <el-input class="config-input" type="number" :class="{'is-active': scope.row.port}" v-model.number="scope.row.port" placeholder=" "/>
                </template>
              </el-table-column>
+              <el-table-column align="center" label="静态资源" prop="target">
+                <template #default="scope">
+                  <el-input class="config-input" :class="{'is-active': scope.row.target}" v-model="scope.row.target" placeholder=" "/>
+                </template>
+              </el-table-column>
+             <el-table-column align="center" label="分离前缀" prop="strip" :icon="InfoFilled">
+               <template #header>
+                <div class="tooltip-style">
+                  <span>剥离前缀</span>
+                  <el-tooltip content="开启后转发时去掉该前缀，上游收到不含前缀的路径" placement="top">
+                    <el-icon><InfoFilled /></el-icon>
+                  </el-tooltip>
+                </div>
+               </template>
+               <template #default="scope">
+                 <el-switch v-model="scope.row.strip" inline-prompt active-text="是" inactive-text="否"/>
+               </template>
+             </el-table-column>
              <el-table-column align="center" label="状态" prop="status">
                <template #default="scope">
                  <el-tag :round="true" :type="scope.row.status ? 'success' : 'danger'">{{ scope.row.status ? '运行中' : '未运行' }}</el-tag>
@@ -83,7 +101,7 @@
 
 <script setup lang="ts">
 import {Window} from "@wailsio/runtime";
-import {CloseBold, CopyDocument, Delete, FullScreen, Loading, SemiSelect} from "@element-plus/icons-vue";
+import {CloseBold, CopyDocument, Delete, FullScreen, InfoFilled, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data} from "./data/log.data";
 import {addMapping, formData, isFullScreen, count, start, deleteMapping} from "./data/config.data";
 import {
@@ -161,5 +179,11 @@ onMounted(()=>{
   min-height: 0;
   width: 100%;
   height: 100%;
+}
+.tooltip-style{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
 }
 </style>

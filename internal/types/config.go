@@ -2,6 +2,7 @@ package types
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"strconv"
@@ -41,6 +42,9 @@ func SaveConfig(configs ConfigData) (bool, error) {
 	for i := range configs.Configs {
 		configs.Configs[i].StatusMessage = "unknown"
 		configs.Configs[i].Status = nil
+		if configs.Configs[i].Target != "" && configs.Configs[i].Port != 0 {
+			return false, fmt.Errorf("配置错误: 监听端口和目标路径不能同时存在")
+		}
 	}
 	if err != nil {
 		return false, err

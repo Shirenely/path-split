@@ -2,7 +2,7 @@ import {ref} from "vue";
 
 export interface Config {
     id: number;
-    port: number;
+    port: number | null;
     prefix: string;
     target?: string;
     strip?: boolean | null;
@@ -21,7 +21,7 @@ export const addMapping= async ()=>{
     const last = formData.value.at(-1)
     formData.value.push({
         id: (last?.id || 0) + 1,
-        port: 0,
+        port: null,
         prefix: "",
         target:"",
         strip:false,

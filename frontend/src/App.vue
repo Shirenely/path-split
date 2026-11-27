@@ -46,12 +46,20 @@
              </el-table-column>
              <el-table-column align="center" label="端口" prop="port">
                <template #default="scope">
-                 <el-input class="config-input" type="number" :class="{'is-active': scope.row.port}" v-model.number="scope.row.port" placeholder=" "/>
+                 <el-input class="config-input" type="number"
+                           :class="{'is-active': scope.row.port}"
+                           :disabled="!!String(scope.row.target || '').trim()"
+                           :model-value="scope.row.port || undefined"
+                           @update:model-value="v => scope.row.port = v === '' || v === null ? Number(0) : Number(v)"
+                           placeholder=" "/>
                </template>
              </el-table-column>
               <el-table-column align="center" label="静态资源" prop="target">
                 <template #default="scope">
-                  <el-input class="config-input" :class="{'is-active': scope.row.target}" v-model="scope.row.target" placeholder=" "/>
+                  <el-input class="config-input"
+                            :class="{'is-active': scope.row.target}"
+                            :disabled="Number(scope.row.port) > 0"
+                            v-model="scope.row.target" placeholder=" "/>
                 </template>
               </el-table-column>
              <el-table-column align="center" label="分离前缀" prop="strip" :icon="InfoFilled">

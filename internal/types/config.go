@@ -78,7 +78,7 @@ func LoadConfig() (ConfigData, error) {
 
 // validateMapping 检测映射端口状态
 func validateMapping(config Config) (bool, string) {
-	if config.Target != "" && !strings.HasSuffix(config.Target, "http") {
+	if config.Target != "" && !strings.HasPrefix(config.Target, "http") {
 		if _, err := os.Stat(config.Target); err != nil {
 			return false, "目标路径不存在"
 		}

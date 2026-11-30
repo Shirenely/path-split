@@ -42,6 +42,9 @@ func StartListen(configs ConfigData) error {
 	}
 	if len(configs.Configs) != 0 {
 		for i := range configs.Configs {
+			if configs.Configs[i].Port == 0 {
+				continue
+			}
 			if configs.Configs[i].Port < 1 || configs.Configs[i].Port > 65535 {
 				ListenData = &Listen{
 					ListenPort:    configs.ListenPort,
@@ -78,7 +81,12 @@ func StartListen(configs ConfigData) error {
 	ListenData.ListenStatus = true
 	ListenData.ListenMessage = "运行中"
 	ListenLn = listen
-	go http.Serve(listen, nil)
+	rs, err := buildFromConfig(configs)
+	if err != nil {
+		ListenData.ListenMessage = "配置错误"
+		return fmt.Errorf("配置错误: %w", err)
+	}
+	go http.Serve(ListenLn, rs)
 	return nil
 }
 

@@ -55,6 +55,14 @@
                </template>
              </el-table-column>
               <el-table-column align="center" label="静态资源" prop="target">
+                <template #header>
+                  <div class="tooltip-style">
+                    <span>静态资源</span>
+                    <el-tooltip content="绝对路径" placement="top">
+                      <el-icon><InfoFilled /></el-icon>
+                    </el-tooltip>
+                  </div>
+                </template>
                 <template #default="scope">
                   <el-input class="config-input"
                             :class="{'is-active': scope.row.target}"
@@ -66,7 +74,7 @@
                <template #header>
                 <div class="tooltip-style">
                   <span>剥离前缀</span>
-                  <el-tooltip content="开启后转发时去掉该前缀，上游收到不含前缀的路径`<div></div>`" placement="top">
+                  <el-tooltip content="开启后转发时去掉该前缀，上游收到不含前缀的路径" placement="top">
                     <el-icon><InfoFilled /></el-icon>
                   </el-tooltip>
                 </div>

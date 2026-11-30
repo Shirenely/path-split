@@ -57,7 +57,7 @@ func StartListen(configs ConfigData) error {
 			}
 		}
 	}
-	listen, err := net.Listen("tcp", net.JoinHostPort(LOCAL_HOST, strconv.Itoa(configs.ListenPort)))
+	listen, err := net.Listen("tcp", net.JoinHostPort(LOCAL_HOST_NOT_PREFIX, strconv.Itoa(configs.ListenPort)))
 	if err != nil {
 		switch {
 		case errors.Is(err, syscall.EADDRINUSE), errors.Is(err, PortInUse):

@@ -32,8 +32,9 @@ type ConfigData struct {
 
 // 配置文件常量
 const (
-	CONFIG_URL = "config.json"
-	LOCAL_HOST = "http://127.0.0.1"
+	CONFIG_URL            = "config.json"
+	LOCAL_HOST            = "http://127.0.0.1"
+	LOCAL_HOST_NOT_PREFIX = "127.0.0.1"
 )
 
 // SaveConfig 保存配置文件

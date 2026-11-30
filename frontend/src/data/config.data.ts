@@ -26,7 +26,7 @@ export const addMapping= async ()=>{
         target:"",
         strip:false,
         status: false,
-        statusMessage: "",
+        statusMessage: "unknown",
     })
 }
 

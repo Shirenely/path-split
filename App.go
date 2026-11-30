@@ -42,3 +42,15 @@ func (app *App) Close() utils.Result[types.Listen] {
 func (app *App) GetListenData() utils.Result[types.Listen] {
 	return utils.Success[types.Listen](types.GetListenData(), "Get listen data successfully")
 }
+
+func (app *App) GetLogs() utils.Result[[]types.LogColumn] {
+	return utils.Success[[]types.LogColumn](types.GetLogColumns(), "Get logs successfully")
+}
+
+func (app *App) GetDetailLog(id int) utils.Result[types.Log] {
+	log, err := types.DetailInfo(id)
+	if err != nil {
+		return utils.Error[types.Log](4001, "Failed to get log, err: "+err.Error())
+	}
+	return utils.Success[types.Log](log, "Get log successfully")
+}

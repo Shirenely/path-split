@@ -1,7 +1,9 @@
 package types
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -11,11 +13,44 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type route struct {
-	prefix string
-	handle http.Handler
+	prefix  string
+	mapping string
+	handle  http.Handler
+}
+type statusWriter struct {
+	http.ResponseWriter
+	status int
+	body   strings.Builder
+}
+
+func (sw *statusWriter) WriteHeader(status int) {
+	sw.status = status
+	sw.ResponseWriter.WriteHeader(status)
+}
+
+func (sw *statusWriter) Write(b []byte) (int, error) {
+	if sw.status == 0 {
+		sw.status = http.StatusOK
+	}
+	sw.body.Write(b)
+	return sw.ResponseWriter.Write(b)
+}
+
+func readRequestBody(r *http.Request) string {
+	if r.Body == nil {
+		return ""
+	}
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		io.NopCloser(bytes.NewReader(nil))
+		return ""
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	return string(body)
 }
 
 type routes []route
@@ -48,33 +83,48 @@ func normalizePrefix(prefix string) string {
 
 func (rs routes) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path
+	sw := &statusWriter{ResponseWriter: w, status: http.StatusOK}
 	for _, rt := range rs {
 		if rt.prefix == "/" || path == rt.prefix || strings.HasPrefix(path, rt.prefix+"/") {
-			rt.handle.ServeHTTP(w, r)
+			requestBody := readRequestBody(r)
+			rt.handle.ServeHTTP(sw, r)
+			Info(Log{
+				Level:          LevelDispatch(sw.status),
+				Mapping:        rt.mapping,
+				Prefix:         rt.prefix,
+				RequestMethod:  r.Method,
+				ResponseStatus: strconv.Itoa(sw.status),
+				Time:           time.Now().Format("2006-01-02 15:04:05"),
+				URL:            FullRequestURL(r),
+				RequestBody:    requestBody,
+				ResponseBody:   sw.body.String(),
+			})
 			return
 		}
 	}
 	http.NotFound(w, r)
 }
 
-func newPortPrefix(port int, prefix string) http.Handler {
+func newPortPrefix(port int, prefix string, strip bool) http.Handler {
 	target, _ := url.Parse(LOCAL_HOST + ":" + strconv.Itoa(port))
 	proxy := httputil.NewSingleHostReverseProxy(target)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(r.URL.Path, prefix)
-		if path == "" {
-			path = "/"
+		if strip {
+			path := strings.TrimPrefix(r.URL.Path, prefix)
+			if path == "" {
+				path = "/"
+			}
+			if !strings.HasPrefix(path, "/") {
+				path = "/" + path
+			}
+			r.URL.Path = path
 		}
-		if !strings.HasPrefix(path, "/") {
-			path = "/" + path
-		}
-		r.URL.Path = path
 		r.Host = net.JoinHostPort(LOCAL_HOST_NOT_PREFIX, strconv.Itoa(port))
 		proxy.ServeHTTP(w, r)
 	})
 }
 
-func newLocalStatic(prefix, absDir string) (http.Handler, error) {
+func newLocalStatic(prefix, absDir string, strip bool) (http.Handler, error) {
 	if !filepath.IsAbs(absDir) && !(len(absDir) > 1 && absDir[0] == '\\' && absDir[1] == '\\') {
 		return nil, fmt.Errorf("静态目录必须是绝对路径: %s", absDir)
 
@@ -87,7 +137,7 @@ func newLocalStatic(prefix, absDir string) (http.Handler, error) {
 		return nil, fmt.Errorf("静态目录不存在: %s", absDir)
 	}
 	fs := http.FileServer(http.Dir(absDir))
-	if prefix == "/" {
+	if prefix == "/" || !strip {
 		return fs, nil
 	}
 	return http.StripPrefix(prefix, fs), nil
@@ -104,13 +154,13 @@ func buildFromConfig(data ConfigData) (routes, error) {
 		case hasPort && hasTarget:
 			return nil, fmt.Errorf("前缀 %s: port 与 target 不能同时填", prefix)
 		case hasPort:
-			items = append(items, route{prefix: prefix, handle: newPortPrefix(c.Port, prefix)})
+			items = append(items, route{prefix: prefix, mapping: strconv.Itoa(c.Port), handle: newPortPrefix(c.Port, prefix, *c.Strip)})
 		case hasTarget:
-			h, err := newLocalStatic(prefix, c.Target)
+			h, err := newLocalStatic(prefix, c.Target, *c.Strip)
 			if err != nil {
 				return nil, err
 			}
-			items = append(items, route{prefix: prefix, handle: h})
+			items = append(items, route{prefix: prefix, mapping: c.Target, handle: h})
 		default:
 			return nil, fmt.Errorf("前缀 %s: port 与 target 至少填一个", prefix)
 		}

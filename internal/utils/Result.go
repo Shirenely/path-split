@@ -6,7 +6,8 @@ import (
 )
 
 type Type interface {
-	types.Config | []types.Config | types.ListenPort | ~bool | any | types.Listen
+	types.Config | []types.Config | types.ListenPort | ~bool | any | types.Listen | types.Log | []types.Log |
+		types.LogColumn | []types.LogColumn
 }
 type Result[T Type] struct {
 	Data    T

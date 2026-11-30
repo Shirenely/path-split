@@ -96,16 +96,24 @@
            </el-table>
          </div>
          <div class="log-view">
-           <el-table :data="data" align="center">
-             <el-table-column align="center" label="时间" width="160" prop="Time"></el-table-column>
-             <el-table-column align="center" label="等级" prop="Level"></el-table-column>
-             <el-table-column align="center" label="前缀" prop="Prefix"></el-table-column>
-             <el-table-column align="center" label="映射" prop="Mapping"></el-table-column>
-             <el-table-column align="center" label="请求方法" prop="RequestMethod"></el-table-column>
-             <el-table-column align="center" label="响应状态" prop="ResponseStatus"></el-table-column>
+           <el-table :data="data" align="center" :row-key="row => row.id" show-overflow-tooltip>
+             <el-table-column align="center" label="时间" width="160" prop="time"></el-table-column>
+             <el-table-column align="center" label="等级" prop="level">
+               <template #default="scope">
+                 <el-tag :round="true" :type="Level[scope.row.level].color">{{scope.row.level}}</el-tag>
+               </template>
+             </el-table-column>
+             <el-table-column align="center" label="前缀" prop="prefix"></el-table-column>
+             <el-table-column align="center" label="映射" prop="mapping"></el-table-column>
+             <el-table-column align="center" label="请求方法" prop="requestMethod">
+               <template #default="scope">
+                 <el-tag :round="true" :type="Method[scope.row.requestMethod].color">{{scope.row.requestMethod}}</el-tag>
+               </template>
+             </el-table-column>
+             <el-table-column align="center" label="响应状态" prop="responseStatus"></el-table-column>
              <el-table-column align="center" label="详情">
                <template #default="scope">
-                 <el-link size="small" type="primary" :underline="'never'" >详情</el-link>
+                 <el-link size="small" type="primary" :underline="'never'" @click="GetLog(scope.row.id)" >详情</el-link>
                </template>
              </el-table-column>
            </el-table>
@@ -130,8 +138,19 @@ import {
   Stop
 } from "./api/config.api";
 import {onMounted} from "vue";
-
-
+import {GetLog, GetLogList} from "./api/log.api";
+const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
+  GET:{color:'success'},
+  POST:{color:'info'},
+  PUT:{color:'warning'},
+  DELETE:{color:'danger'}
+}
+const Level:Record<string,{color:"success" | "info" | "warning" | "error"}> = {
+  DEBUG:{color:'info'},
+  INFO:{color:'success'},
+  WARN:{color:'warning'},
+  ERROR:{color:'error'}
+}
 const toggleFullScreen = async () => {
   await Window.ToggleMaximise()
   isFullScreen.value = !isFullScreen.value
@@ -146,6 +165,7 @@ const onMenuClick = (event: MouseEvent) => {
 onMounted(()=>{
   LoadConfig()
   GetListen()
+  GetLogList()
 })
 
 </script>

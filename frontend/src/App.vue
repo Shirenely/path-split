@@ -113,7 +113,7 @@
              <el-table-column align="center" label="响应状态" prop="responseStatus"></el-table-column>
              <el-table-column align="center" label="详情">
                <template #default="scope">
-                 <el-link size="small" type="primary" :underline="'never'" @click="GetLog(scope.row.id)" >详情</el-link>
+                 <el-link size="small" type="primary" :underline="'never'" @click="openDialog(scope.row.id)" >详情</el-link>
                </template>
              </el-table-column>
            </el-table>
@@ -121,13 +121,31 @@
        </el-card>
     </div>
   </el-container>
+  <el-dialog align-center v-model="dialogVisible" title="日志详情" width="80%" :before-close="closeDialog">
+    <el-descriptions :column="2" :border="true">
+      <el-descriptions-item align="center" label-width="120" v-for="detail in detailColumn" :key="detail.id" :label="detail.label">
+        <div class="log-detail-value">
+          {{ detailData?.[detail.value] }}
+        </div>
+      </el-descriptions-item>
+    </el-descriptions>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
 import {Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, InfoFilled, Loading, SemiSelect} from "@element-plus/icons-vue";
-import {data} from "./data/log.data";
-import {addMapping, formData, isFullScreen, count, start, deleteMapping} from "./data/config.data";
+import {data, detailColumn, detailData} from "./data/log.data";
+import {
+  addMapping,
+  formData,
+  isFullScreen,
+  count,
+  start,
+  deleteMapping,
+  dialogVisible,
+  closeDialog, openDialog
+} from "./data/config.data";
 import {
   activeText,
   GetListen,
@@ -221,5 +239,25 @@ onMounted(()=>{
   align-items: center;
   justify-content: center;
   gap: 1px;
+}
+.log-detail-value {
+  max-width: 100%;
+  max-height: 240px;
+  word-break: break-all;
+  overflow: auto;
+  font-size: 12px;
+}
+:deep(.el-dialog){
+  margin-top: 5vh;
+  margin-bottom: 5vh;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+}
+:deep(.el-dialog .el-dialog__body){
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding:1rem 20px;
 }
 </style>

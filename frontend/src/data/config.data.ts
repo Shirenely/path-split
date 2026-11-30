@@ -1,4 +1,5 @@
 import {ref} from "vue";
+import {GetLog} from "../api/log.api";
 
 export interface Config {
     id: number;
@@ -13,6 +14,7 @@ export interface ConfigData {
     listenPort: number;
     configs: Config[];
 }
+export const dialogVisible = ref<boolean>(false)
 export const isFullScreen = ref<boolean>(false)
 export const count = ref<number>(1)
 export const start = ref<boolean>(false)
@@ -28,6 +30,15 @@ export const addMapping= async ()=>{
         status: false,
         statusMessage: "unknown",
     })
+}
+
+export const openDialog = async (id:number)=>{
+    dialogVisible.value = true
+    await GetLog(id)
+}
+
+export const closeDialog = async ()=>{
+    dialogVisible.value = false
 }
 
 export const deleteMapping= async (id: number)=>{

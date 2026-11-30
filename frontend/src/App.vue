@@ -125,7 +125,10 @@
     <el-descriptions :column="2" :border="true">
       <el-descriptions-item align="center" label-width="120" v-for="detail in detailColumn" :key="detail.id" :label="detail.label">
         <div class="log-detail-value">
-          {{ detailData?.[detail.value] }}
+          <el-tag :round="true" v-if="detail.value === 'level'" :type="Level[detailData?.level || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
+          <el-tag :round="true" v-else-if="detail.value === 'requestMethod'" :type="Method[detailData?.requestMethod || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
+          <el-tag :round="true" v-else-if="detail.value === 'responseStatus'" :type="(Number(detailData?.responseStatus || 500)) > 400 ? 'danger' : 'success'">{{ detailData?.[detail.value] }}</el-tag>
+          <span v-else>{{ detailData?.[detail.value] }} </span>
         </div>
       </el-descriptions-item>
     </el-descriptions>
@@ -161,13 +164,15 @@ const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = 
   GET:{color:'success'},
   POST:{color:'info'},
   PUT:{color:'warning'},
-  DELETE:{color:'danger'}
+  DELETE:{color:'danger'},
+  UNKNOWN:{color:'info'}
 }
 const Level:Record<string,{color:"success" | "info" | "warning" | "error"}> = {
   DEBUG:{color:'info'},
   INFO:{color:'success'},
   WARN:{color:'warning'},
-  ERROR:{color:'error'}
+  ERROR:{color:'error'},
+  UNKNOWN:{color:'info'}
 }
 const toggleFullScreen = async () => {
   await Window.ToggleMaximise()
@@ -245,7 +250,7 @@ onMounted(()=>{
   max-height: 240px;
   word-break: break-all;
   overflow: auto;
-  font-size: 12px;
+  font-size: 14px;
 }
 :deep(.el-dialog){
   margin-top: 5vh;

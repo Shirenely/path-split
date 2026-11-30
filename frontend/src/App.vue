@@ -90,7 +90,7 @@
              </el-table-column>
              <el-table-column align="center" label="操作" prop="action">
                <template #default="scope">
-                 <el-button size="small" type="danger" :icon="Delete" @click="deleteMapping(scope.row.id)"></el-button>
+                 <el-button round size="small" type="danger" :icon="Delete" @click="deleteMapping(scope.row.id)"></el-button>
                </template>
              </el-table-column>
            </el-table>

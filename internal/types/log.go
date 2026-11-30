@@ -2,6 +2,7 @@ package types
 
 import (
 	"fmt"
+	"github.com/wailsapp/wails/v3/pkg/application"
 	"net/http"
 	"sort"
 	"strings"
@@ -66,8 +67,20 @@ func Info(log Log) {
 	if log.Time == "" {
 		log.Time = time.Now().Format("2006-01-02 15:04:05")
 	}
+	column := LogColumn{
+		ID:             log.ID,
+		Time:           log.Time,
+		Level:          log.Level,
+		Prefix:         log.Prefix,
+		Mapping:        log.Mapping,
+		RequestMethod:  log.RequestMethod,
+		ResponseStatus: log.ResponseStatus,
+	}
 	Logs = append(Logs, log)
 	mu.Unlock()
+	if app := application.Get(); app != nil {
+		app.Event.Emit("log:updated", column)
+	}
 }
 
 func DetailInfo(id int) (Log, error) {

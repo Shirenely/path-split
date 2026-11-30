@@ -3,10 +3,14 @@ package main
 import (
 	"changeme/internal/types"
 	"changeme/internal/utils"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type App struct{}
 
+func init() {
+	application.RegisterEvent[types.LogColumn]("log:updated")
+}
 func (app *App) SaveConfigs(config types.ConfigData) utils.Result[bool] {
 	result, err := types.SaveConfig(config)
 	if err != nil {

@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import {Window} from "@wailsio/runtime";
+import {Events, Window} from "@wailsio/runtime";
 import {CloseBold, CopyDocument, Delete, FullScreen, InfoFilled, Loading, SemiSelect} from "@element-plus/icons-vue";
 import {data, detailColumn, detailData} from "./data/log.data";
 import {
@@ -158,7 +158,7 @@ import {
   StartListen,
   Stop
 } from "./api/config.api";
-import {onMounted} from "vue";
+import {onMounted, onUnmounted} from "vue";
 import {GetLog, GetLogList} from "./api/log.api";
 const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
   GET:{color:'success'},
@@ -178,6 +178,7 @@ const toggleFullScreen = async () => {
   await Window.ToggleMaximise()
   isFullScreen.value = !isFullScreen.value
 }
+let off:(()=>void) | undefined
 // 双击菜单栏切换全屏
 const onMenuClick = (event: MouseEvent) => {
   const el = event.target as HTMLElement
@@ -189,6 +190,13 @@ onMounted(()=>{
   LoadConfig()
   GetListen()
   GetLogList()
+  off = Events.On("log:updated",(event)=>{
+    const res = event.data
+    data.value =[res,...data.value]
+  })
+})
+onUnmounted(() => {
+  off?.()
 })
 
 </script>

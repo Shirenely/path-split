@@ -1,5 +1,5 @@
-import {release, releaseData} from "../data/release.data";
-import {CheckRelease} from "../../bindings/changeme/app";
+import {isDownload, localSetupPath, release, releaseData} from "../data/release.data";
+import {CheckRelease, DownloadRelease} from "../../bindings/changeme/app";
 import {ElMessage} from "element-plus";
 
 export const openRelease = async () => {
@@ -9,5 +9,25 @@ export const openRelease = async () => {
     }).catch((err) => {
         ElMessage.warning(err)
     })
+}
 
+export const downloadRelease = async () => {
+    const url = releaseData.value?.downloadURL
+    if (!url){
+        ElMessage.warning("没有可下载的安装包")
+        return
+    }
+    isDownload.value = true
+    try {
+        const res = await DownloadRelease(url)
+        if (res.Code !== 200){
+            ElMessage.error(res.Message)
+            return
+        }
+        localSetupPath.value = res.Data?.filePath || ""
+    } catch (err) {
+        ElMessage.warning(String(err))
+    } finally {
+        isDownload.value = false
+    }
 }

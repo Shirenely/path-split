@@ -73,3 +73,12 @@ func (app *App) CheckRelease() utils.Result[types.ReleaseInfo] {
 	}
 	return utils.Success[types.ReleaseInfo](release, "有新版本可用")
 }
+
+func (app *App) DownloadRelease(url string) utils.Result[types.DownloadResult] {
+	result, err := types.DownloadRelease(url)
+	if err != nil {
+		return utils.Error[types.DownloadResult](4001, "下载失败: "+err.Error())
+	}
+	return utils.Success[types.DownloadResult](result, "下载成功")
+
+}

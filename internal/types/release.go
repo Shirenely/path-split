@@ -2,9 +2,12 @@ package types
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -32,6 +35,11 @@ type githubRelease struct {
 		Name               string `json:"name"`
 		BrowserDownloadURL string `json:"browser_download_url"`
 	} `json:"assets"`
+}
+
+type DownloadResult struct {
+	FileName string `json:"fileName"`
+	FilePath string `json:"filePath"`
 }
 
 // CheckRelease 检查版本
@@ -74,6 +82,56 @@ func CheckRelease() (ReleaseInfo, error) {
 		}
 	}
 	return releaseInfo, nil
+}
+
+func DownloadRelease(url string) (DownloadResult, error) {
+	result := DownloadResult{}
+	if strings.TrimSpace(url) == "" {
+		return result, errors.New("下载地址为空")
+	}
+	dir := filepath.Join(os.TempDir(), "path-split-release")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return result, err
+	}
+	name := filepath.Base(strings.Split(url, "?")[0])
+	if name == "" || name == "." || name == "/" {
+		name = "path-split-release.exe"
+	}
+	dest := filepath.Join(dir, name)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return result, err
+	}
+	req.Header.Set("Accept", "application/vnd.github.v3+json")
+	req.Header.Set("User-Agent", "path-split")
+	client := &http.Client{Timeout: 15 * time.Minute}
+	resp, err := client.Do(req)
+	if err != nil {
+		return result, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return result, fmt.Errorf("download failed: %d", resp.StatusCode)
+	}
+	tmp := dest + ".part"
+	f, err := os.Create(tmp)
+	if err != nil {
+		return result, err
+	}
+	_, copyErr := io.Copy(f, resp.Body)
+	closeErr := f.Close()
+	if copyErr != nil || closeErr != nil {
+		_ = os.Remove(tmp)
+		return result, errors.New("下载文件时出错")
+	}
+	_ = os.Remove(dest)
+	if err := os.Rename(tmp, dest); err != nil {
+		_ = os.Remove(dest)
+		return result, err
+	}
+	result.FileName = name
+	result.FilePath = dest
+	return result, nil
 }
 
 func compareVersion(current, latest string) int {

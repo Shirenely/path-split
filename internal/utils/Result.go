@@ -7,7 +7,7 @@ import (
 
 type Type interface {
 	types.Config | []types.Config | types.ListenPort | ~bool | any | types.Listen | types.Log | []types.Log |
-		types.LogColumn | []types.LogColumn | types.ReleaseInfo | ~string
+		types.LogColumn | []types.LogColumn | types.ReleaseInfo | ~string | types.DownloadResult
 }
 type Result[T Type] struct {
 	Data    T

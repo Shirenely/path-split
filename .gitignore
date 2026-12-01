@@ -4,15 +4,15 @@ frontend/dist
 frontend/node_modules
 frontend/.bindings-tmp-716061970
 frontend/bindings
-build/linux/appimage/build
+/.task
+.idea
+config.json
+**/.bindings-**/
+
+# Wails build assets are tracked; ignore only generated / bulky bits
+build/linux/appimage/build/
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
-# Mobile generated (per-machine; overlays hold absolute paths)
 build/ios/xcode/overlay.json
 build/ios/xcode/gen/
 build/android/overlay.json
 build/android/gen/
-/.task
-.idea
-build/
-config.json
-**/.bindings-**/

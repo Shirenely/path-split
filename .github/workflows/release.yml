@@ -76,6 +76,14 @@ jobs:
         working-directory: frontend
         run: pnpm install --frozen-lockfile
 
+      - name: Download WebView2 bootstrapper
+        shell: pwsh
+        run: |
+          $out = "build/windows/nsis/MicrosoftEdgeWebview2Setup.exe"
+          if (-not (Test-Path $out)) {
+            Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $out
+          }
+
       - name: Package (exe + NSIS installer)
         run: wails3 package GOOS=windows
         env:

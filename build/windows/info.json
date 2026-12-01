@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "1.0.0"
+	},
+	"info": {
+		"0409": {
+			"ProductVersion": "1.0.0",
+			"CompanyName": "path-split",
+			"FileDescription": "path-split",
+			"LegalCopyright": "Copyright 2026 path-split",
+			"ProductName": "path-split",
+			"Comments": ""
+		}
+	}
+}

@@ -2,6 +2,7 @@
   <el-container>
     <div id="menu" @dblclick="onMenuClick">
       <div class="control" >
+        <button @click="openRelease()"><img src="../public/CloudDownLoad.svg"  alt="" width="24" height="24"/></button>
         <button @click="Window.Minimise()"><el-icon><SemiSelect/></el-icon></button>
         <button @click="toggleFullScreen">
           <el-icon v-if="isFullScreen" ><CopyDocument/></el-icon>
@@ -140,6 +141,18 @@
       </el-descriptions-item>
     </el-descriptions>
   </el-dialog>
+
+  <el-dialog v-model="release" title="更新中心" width="80%" :before-close="closeRelease">
+    <el-descriptions :column="2" :border="true">
+      <el-descriptions-item label="当前版本">
+        <el-tag type="success">{{ releaseData?.currentVersion }}</el-tag>
+      </el-descriptions-item>
+      <el-descriptions-item label="最新版本">
+        <el-tag type="primary">{{ releaseData?.latestVersion }}</el-tag>
+      </el-descriptions-item>
+      <el-descriptions-item label="更新日志">{{ releaseData?.releaseNotes }}</el-descriptions-item>
+    </el-descriptions>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -167,6 +180,8 @@ import {
 } from "./api/config.api";
 import {onMounted, onUnmounted} from "vue";
 import {formatBody, GetLog, GetLogList} from "./api/log.api";
+import {closeRelease, release, releaseData} from "./data/release.data";
+import {openRelease} from "./api/release.api";
 const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
   GET:{color:'success'},
   POST:{color:'info'},

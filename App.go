@@ -58,3 +58,18 @@ func (app *App) GetDetailLog(id int) utils.Result[types.Log] {
 	}
 	return utils.Success[types.Log](log, "Get log successfully")
 }
+
+func (app *App) GetVersion() utils.Result[string] {
+	return utils.Success[string](types.Version, "OK")
+}
+
+func (app *App) CheckRelease() utils.Result[types.ReleaseInfo] {
+	release, err := types.CheckRelease()
+	if err != nil {
+		return utils.Error[types.ReleaseInfo](4001, "检查版本失败: "+err.Error())
+	}
+	if !release.HasRelease {
+		return utils.Success[types.ReleaseInfo](release, "当前已是最新版本")
+	}
+	return utils.Success[types.ReleaseInfo](release, "有新版本可用")
+}

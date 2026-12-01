@@ -5,10 +5,10 @@ export interface Config {
     id: number;
     port: number;
     prefix: string;
-    target?: string;
-    strip?: boolean | null;
-    status?: boolean | null;
-    statusMessage?: string;
+    target: string | undefined;
+    strip: boolean | null | undefined;
+    status: boolean | null | undefined;
+    statusMessage: string | undefined;
 }
 export interface ConfigData {
     listenPort: number;

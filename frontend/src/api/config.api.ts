@@ -36,8 +36,8 @@ export const StartListen = async ()=>{
         ElMessage.error(res.Message)
     }else {
         ElMessage.success(res.Message)
-        start.value = res.Data.listenStatus
-        activeText.value = res.Data.listenMessage
+        start.value = res.Data?.listenStatus || false
+        activeText.value = res.Data?.listenMessage || ""
     }
     await GetListen()
 }
@@ -45,20 +45,20 @@ export const StartListen = async ()=>{
 export const Stop = async ()=>{
     const res = await Close()
     if (res.Code !== 200){
-        ElMessage.error(res.Data.listenMessage)
+        ElMessage.error(res.Data?.listenMessage || "")
     }else {
         ElMessage.success(res.Message)
-        start.value = res.Data.listenStatus
-        inactiveText.value = res.Data.listenMessage
+        start.value = res.Data?.listenStatus || false
+        inactiveText.value = res.Data?.listenMessage || ""
     }
 }
 
 export const GetListen = async ()=>{
     const res = await GetListenData()
-    start.value = res.Data.listenStatus
-    if (res.Data.listenStatus){
-    activeText.value = res.Data.listenMessage
+    start.value = res.Data?.listenStatus || false
+    if (res.Data?.listenStatus){
+    activeText.value = res.Data?.listenMessage || ""
     }else {
-        inactiveText.value = res.Data.listenMessage
+        inactiveText.value = res.Data?.listenMessage || ""
     }
 }

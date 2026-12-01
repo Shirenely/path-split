@@ -2,6 +2,7 @@ package types
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -61,6 +62,9 @@ func SaveConfig(configs ConfigData) (bool, error) {
 func LoadConfig() (ConfigData, error) {
 	file, err := os.ReadFile(CONFIG_URL)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return ConfigData{}, nil
+		}
 		return ConfigData{}, err
 	}
 	var configData ConfigData

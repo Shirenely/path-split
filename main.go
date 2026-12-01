@@ -21,7 +21,7 @@ var assets embed.FS
 //go:embed assets/tray/split.png
 var trayIcon []byte
 
-//go:embed build/windows/icon.ico
+//go:embed build/appicon.png
 var appIcon []byte
 
 func init() {
@@ -62,7 +62,7 @@ func main() {
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
 	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "path-split",
+		Title: "path-split", // 任务栏缩略图标题跟这个走；系统仍可能缓存旧名，需取消固定后重开
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:     1000,
 		Height:    618,

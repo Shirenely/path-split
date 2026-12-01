@@ -1,9 +1,10 @@
 package main
 
 import (
+	"changeme/internal/types"
 	"embed"
-
 	"log"
+	"strconv"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -16,6 +17,9 @@ import (
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+//go:embed assets/tray/split.png
+var trayIcon []byte
 
 func init() {
 	// Register a custom event whose associated data type is string.
@@ -53,8 +57,8 @@ func main() {
 	// 'Mac' options tailor the window when running on macOS.
 	// 'BackgroundColour' is the background colour of the window.
 	// 'URL' is the URL that will be loaded into the webview.
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Window 1",
+	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Title: "path-split",
 		// Window sized to the golden ratio (1000 / 618 ≈ 1.618).
 		Width:     1000,
 		Height:    618,
@@ -80,6 +84,62 @@ func main() {
 		}
 	}()
 
+	tray := app.SystemTray.New()
+	tray.SetIcon(trayIcon)
+	tray.SetTooltip("path-split")
+	menu := application.NewMenu()
+	startItem := menu.Add("启动")
+	refreshStartItem := func() {
+		st := types.GetListenData()
+		if st.ListenStatus {
+			startItem.SetLabel("运行中·:" + strconv.Itoa(st.ListenPort))
+			startItem.SetEnabled(false)
+			return
+		}
+		config, err := types.LoadConfig()
+		if err != nil {
+			startItem.SetLabel("启动·加载配置失败")
+			startItem.SetEnabled(false)
+			return
+		}
+		port := config.ListenPort
+		if port <= 0 || port > 65535 {
+			startItem.SetLabel("启动·端口配置错误")
+			startItem.SetEnabled(false)
+			return
+		}
+		startItem.SetLabel("启动·" + strconv.Itoa(port))
+		startItem.SetEnabled(true)
+	}
+	startItem.OnClick(func(context *application.Context) {
+		config, err := types.LoadConfig()
+		if err != nil {
+			app.Dialog.Error().SetTitle("启动失败").SetMessage("加载配置失败:" + err.Error()).Show()
+			return
+		}
+		st := types.Start(config)
+		if !st.ListenStatus {
+			app.Dialog.Info().SetTitle("启动失败").SetMessage(st.ListenMessage).Show()
+		}
+		app.Event.Emit("listen:updated", st)
+		refreshStartItem()
+	})
+
+	menu.Add("停止").OnClick(func(context *application.Context) {
+		listen := types.Close()
+		app.Event.Emit("listen:updated", listen)
+		refreshStartItem()
+	})
+
+	menu.Add("退出").OnClick(func(ctx *application.Context) {
+		app.Quit()
+	})
+	tray.SetMenu(menu)
+	tray.AttachWindow(window).WindowOffset(2)
+	tray.OnRightClick(func() {
+		refreshStartItem()
+		tray.ShowMenu()
+	})
 	// Run the application. This blocks until the application has been exited.
 	err := app.Run()
 

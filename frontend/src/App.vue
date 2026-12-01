@@ -201,6 +201,15 @@ onMounted(()=>{
     const res = event.data
     data.value =[res,...data.value]
   })
+  off = Events.On("listen:updated", (event) => {
+    const res = event.data
+    start.value = res.listenStatus
+    if (res.listenStatus){
+      activeText.value = res.listenMessage
+    }else{
+      inactiveText.value = res.listenMessage
+    }
+  })
 })
 onUnmounted(() => {
   off?.()

@@ -77,7 +77,11 @@ func StartListen(configs ConfigData) error {
 			return fmt.Errorf("未知错误: %w", err)
 		}
 	}
-
+	_, err = SaveConfig(configs)
+	if err != nil {
+		ListenData.ListenMessage = "配置保存失败"
+		return fmt.Errorf("配置保存失败: %w", err)
+	}
 	ListenData.ListenStatus = true
 	ListenData.ListenMessage = "运行中"
 	ListenLn = listen

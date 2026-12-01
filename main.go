@@ -3,6 +3,7 @@ package main
 import (
 	"changeme/internal/types"
 	"embed"
+	"github.com/wailsapp/wails/v3/pkg/events"
 	"log"
 	"strconv"
 	"time"
@@ -87,19 +88,25 @@ func main() {
 			time.Sleep(time.Second)
 		}
 	}()
-
+	window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		window.Hide()
+		event.Cancel()
+	})
 	tray := app.SystemTray.New()
 	tray.SetIcon(trayIcon)
 	tray.SetTooltip("path-split")
 	menu := application.NewMenu()
 	startItem := menu.Add("启动")
+	stopItem := menu.Add("停止")
 	refreshStartItem := func() {
 		st := types.GetListenData()
 		if st.ListenStatus {
 			startItem.SetLabel("运行中·:" + strconv.Itoa(st.ListenPort))
 			startItem.SetEnabled(false)
+			stopItem.SetEnabled(true)
 			return
 		}
+		stopItem.SetEnabled(false)
 		config, err := types.LoadConfig()
 		if err != nil {
 			startItem.SetLabel("启动·加载配置失败")
@@ -129,7 +136,7 @@ func main() {
 		refreshStartItem()
 	})
 
-	menu.Add("停止").OnClick(func(context *application.Context) {
+	stopItem.OnClick(func(context *application.Context) {
 		listen := types.Close()
 		app.Event.Emit("listen:updated", listen)
 		refreshStartItem()

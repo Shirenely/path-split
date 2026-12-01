@@ -7,7 +7,7 @@
           <el-icon v-if="isFullScreen" ><CopyDocument/></el-icon>
           <el-icon v-else><FullScreen/></el-icon>
         </button>
-        <button @click="Window.Close()"><el-icon><CloseBold/></el-icon></button>
+        <button @click="Window.Hide()"><el-icon><CloseBold/></el-icon></button>
       </div>
     </div>
     <div class="card">

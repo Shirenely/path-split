@@ -21,6 +21,9 @@ var assets embed.FS
 //go:embed assets/tray/split.png
 var trayIcon []byte
 
+//go:embed build/windows/icon.ico
+var appIcon []byte
+
 func init() {
 	// Register a custom event whose associated data type is string.
 	// This is not required, but the binding generator will pick up registered events
@@ -40,7 +43,8 @@ func main() {
 	// 'Mac' options tailor the application when running an macOS.
 	app := application.New(application.Options{
 		Name:        "path-split",
-		Description: "",
+		Description: "路径分流",
+		Icon:        appIcon,
 		Services: []application.Service{
 			application.NewService(&App{}),
 		},

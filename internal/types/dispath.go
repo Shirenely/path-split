@@ -65,16 +65,26 @@ func decodeResponseBody(sw *statusWriter) string {
 }
 
 func readRequestBody(r *http.Request) string {
-	if r.Body == nil {
-		return ""
+	var parts []string
+	if q := r.URL.Query(); len(q) > 0 {
+		parts = append(parts, strings.Split(q.Encode(), "&")...)
 	}
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
-		io.NopCloser(bytes.NewReader(nil))
-		return ""
+
+	if r.Body != nil {
+		defer r.Body.Close()
+		plain, err := io.ReadAll(r.Body)
+		if err != nil {
+			r.Body = io.NopCloser(bytes.NewReader(plain))
+		} else {
+			r.Body = io.NopCloser(bytes.NewReader(plain))
+			if len(plain) > 0 {
+				parts = append(parts, "body="+string(plain))
+			} else {
+				parts = append(parts, string(plain))
+			}
+		}
 	}
-	r.Body = io.NopCloser(bytes.NewReader(body))
-	return string(body)
+	return strings.Join(parts, "\n")
 }
 
 type routes []route

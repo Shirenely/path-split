@@ -110,7 +110,11 @@
                  <el-tag :round="true" :type="Method[scope.row.requestMethod].color">{{scope.row.requestMethod}}</el-tag>
                </template>
              </el-table-column>
-             <el-table-column align="center" label="响应状态" prop="responseStatus"></el-table-column>
+             <el-table-column align="center" label="响应状态" prop="responseStatus">
+               <template #default="scope">
+                 <el-tag :round="true" :type="(Number(scope.row.responseStatus) || 500) > 400 ? 'danger' : 'success'">{{scope.row.responseStatus}}</el-tag>
+               </template>
+             </el-table-column>
              <el-table-column align="center" label="详情">
                <template #default="scope">
                  <el-link size="small" type="primary" :underline="'never'" @click="openDialog(scope.row.id)" >详情</el-link>

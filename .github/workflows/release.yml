@@ -1,0 +1,126 @@
+# 推送形如 v1.0.0 的 tag 后：自动 Windows 打包 + 创建 GitHub Release
+# 用法：
+#   git tag v1.0.0
+#   git push origin v1.0.0
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: # 可手动跑构建（仅上传 artifact，不发 Release）
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GO_VERSION: "1.26.11"
+  NODE_VERSION: "22"
+  APP_NAME: path-split
+  CGO_ENABLED: "0"
+
+jobs:
+  windows:
+    name: Build Windows
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install wails3 + task
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+          go install github.com/go-task/task/v3/cmd/task@latest
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          echo "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Sync version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          # build/config.yml
+          sed -i "s/^  version: \".*\"/  version: \"$VER\"/" build/config.yml
+          # windows info.json
+          sed -i "s/\"file_version\": \".*\"/\"file_version\": \"$VER\"/" build/windows/info.json
+          sed -i "s/\"ProductVersion\": \".*\"/\"ProductVersion\": \"$VER\"/" build/windows/info.json
+          echo "VERSION=$VER" >> "$GITHUB_ENV"
+
+      - name: Install frontend deps
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Package (exe + NSIS installer)
+        run: wails3 package GOOS=windows
+        env:
+          CGO_ENABLED: "0"
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $tag = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "dev" }
+
+          $exe = Get-Item "bin\${{ env.APP_NAME }}.exe" -ErrorAction SilentlyContinue
+          if ($exe) {
+            Copy-Item $exe.FullName "dist\${{ env.APP_NAME }}-$tag-windows-amd64.exe"
+          }
+
+          $installer = Get-ChildItem -Path "bin","build\windows\nsis" -Filter "*-installer.exe" -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $installer) {
+            $installer = Get-ChildItem -Path "bin","build\windows\nsis" -Filter "*installer*.exe" -Recurse -ErrorAction SilentlyContinue |
+              Select-Object -First 1
+          }
+          if ($installer) {
+            Copy-Item $installer.FullName "dist\${{ env.APP_NAME }}-$tag-windows-amd64-setup.exe"
+          }
+
+          Get-ChildItem dist | Format-Table Name, Length
+          if (-not (Get-ChildItem dist -File)) { throw "no artifacts found in dist/" }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-amd64
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

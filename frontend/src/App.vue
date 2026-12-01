@@ -152,6 +152,10 @@
       </el-descriptions-item>
       <el-descriptions-item label="更新日志">{{ releaseData?.releaseNotes }}</el-descriptions-item>
     </el-descriptions>
+    <template #footer>
+      <el-button type="primary" v-if="releaseData?.hasRelease" :loading="isDownload" @click="downloadRelease()">重启并更新</el-button>
+      <el-button @click="closeRelease">取消</el-button>
+    </template>
   </el-dialog>
 </template>
 
@@ -180,8 +184,8 @@ import {
 } from "./api/config.api";
 import {onMounted, onUnmounted} from "vue";
 import {formatBody, GetLog, GetLogList} from "./api/log.api";
-import {closeRelease, release, releaseData} from "./data/release.data";
-import {openRelease} from "./api/release.api";
+import {closeRelease, isDownload, release, releaseData} from "./data/release.data";
+import {downloadRelease, openRelease} from "./api/release.api";
 const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
   GET:{color:'success'},
   POST:{color:'info'},

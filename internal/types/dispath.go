@@ -2,6 +2,7 @@ package types
 
 import (
 	"bytes"
+	"compress/gzip"
 	"fmt"
 	"io"
 	"net"
@@ -24,7 +25,7 @@ type route struct {
 type statusWriter struct {
 	http.ResponseWriter
 	status int
-	body   strings.Builder
+	body   bytes.Buffer
 }
 
 func (sw *statusWriter) WriteHeader(status int) {
@@ -38,6 +39,29 @@ func (sw *statusWriter) Write(b []byte) (int, error) {
 	}
 	sw.body.Write(b)
 	return sw.ResponseWriter.Write(b)
+}
+
+func decodeResponseBody(sw *statusWriter) string {
+	raw := sw.body.Bytes()
+	if len(raw) == 0 {
+		return ""
+	}
+	enc := strings.ToLower(sw.Header().Get("Content-Encoding"))
+	isGzip := strings.Contains(enc, "gzip") ||
+		(len(raw) > 2 && raw[0] == 0x1f && raw[1] == 0x8b)
+	if isGzip {
+		gr, err := gzip.NewReader(bytes.NewReader(raw))
+		if err != nil {
+			return string(raw)
+		}
+		defer gr.Close()
+		plain, err := io.ReadAll(gr)
+		if err != nil {
+			return string(raw)
+		}
+		return string(plain)
+	}
+	return string(raw)
 }
 
 func readRequestBody(r *http.Request) string {
@@ -97,7 +121,7 @@ func (rs routes) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				Time:           time.Now().Format("2006-01-02 15:04:05"),
 				URL:            FullRequestURL(r),
 				RequestBody:    requestBody,
-				ResponseBody:   sw.body.String(),
+				ResponseBody:   decodeResponseBody(sw),
 			})
 			return
 		}

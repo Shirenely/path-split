@@ -128,6 +128,9 @@
           <el-tag :round="true" v-if="detail.value === 'level'" :type="Level[detailData?.level || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
           <el-tag :round="true" v-else-if="detail.value === 'requestMethod'" :type="Method[detailData?.requestMethod || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
           <el-tag :round="true" v-else-if="detail.value === 'responseStatus'" :type="(Number(detailData?.responseStatus || 500)) > 400 ? 'danger' : 'success'">{{ detailData?.[detail.value] }}</el-tag>
+          <span v-else-if="detail.value === 'requestBody' || detail.value === 'responseBody' ">
+            <pre class="log-detail-body">{{ formatBody(detailData?.[detail.value]) }} </pre>
+          </span>
           <span v-else>{{ detailData?.[detail.value] }} </span>
         </div>
       </el-descriptions-item>
@@ -159,7 +162,7 @@ import {
   Stop
 } from "./api/config.api";
 import {onMounted, onUnmounted} from "vue";
-import {GetLog, GetLogList} from "./api/log.api";
+import {formatBody, GetLog, GetLogList} from "./api/log.api";
 const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
   GET:{color:'success'},
   POST:{color:'info'},
@@ -273,4 +276,8 @@ onUnmounted(() => {
   display: flex;
   padding:1rem 20px;
 }
+.log-detail-body{
+  text-align: left;
+}
+
 </style>

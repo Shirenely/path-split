@@ -4,6 +4,7 @@ import (
 	"changeme/internal/types"
 	"changeme/internal/utils"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"time"
 )
 
 type App struct{}
@@ -81,4 +82,15 @@ func (app *App) DownloadRelease(url string) utils.Result[types.DownloadResult] {
 	}
 	return utils.Success[types.DownloadResult](result, "下载成功")
 
+}
+
+func (app *App) ApplyRelease(setupPath string) utils.Result[bool] {
+	if err := types.ApplyRelease(setupPath); err != nil {
+		return utils.Error[bool](4001, "准备更新失败: "+err.Error())
+	}
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		application.Get().Quit()
+	}()
+	return utils.Success[bool](true, "正在安装更新，即将重启")
 }

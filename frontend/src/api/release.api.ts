@@ -1,5 +1,5 @@
 import {isDownload, localSetupPath, release, releaseData} from "../data/release.data";
-import {CheckRelease, DownloadRelease} from "../../bindings/changeme/app";
+import {ApplyRelease, CheckRelease, DownloadRelease} from "../../bindings/changeme/app";
 import {ElMessage} from "element-plus";
 
 export const openRelease = async () => {
@@ -25,6 +25,13 @@ export const downloadRelease = async () => {
             return
         }
         localSetupPath.value = res.Data?.filePath || ""
+
+        const apply = await ApplyRelease(localSetupPath.value)
+        if (apply.Code !== 200){
+            ElMessage.error(apply.Message)
+            return
+        }
+        ElMessage.success(apply.Message)
     } catch (err) {
         ElMessage.warning(String(err))
     } finally {

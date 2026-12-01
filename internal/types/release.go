@@ -7,9 +7,11 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -132,6 +134,33 @@ func DownloadRelease(url string) (DownloadResult, error) {
 	result.FileName = name
 	result.FilePath = dest
 	return result, nil
+}
+
+func ApplyRelease(setupPath string) error {
+	setupPath = strings.TrimSpace(setupPath)
+	if setupPath == "" {
+		return errors.New("安装路径为空")
+	}
+	if _, err := os.Stat(setupPath); err != nil {
+		return fmt.Errorf("安装包不存在: %w", err)
+	}
+	exePath, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	bat := filepath.Join(filepath.Dir(exePath), "path-split-apply.exe")
+	script := fmt.Sprintf(`@echo off
+	timeout /t 2 /nobreak >nul
+	"%s" /S
+	if exist "%s" start "" "%s"
+del "%%~f0"
+`, setupPath, exePath, exePath)
+	if err := os.WriteFile(bat, []byte(script), 0644); err != nil {
+		return err
+	}
+	cmd := exec.Command("cmd.exe", "/c", bat)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	return cmd.Start()
 }
 
 func compareVersion(current, latest string) int {

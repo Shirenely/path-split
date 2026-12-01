@@ -44,7 +44,7 @@
 
 点击日志「详情」可查看完整 URL、请求参数、响应体（JSON 会格式化显示）。
 
-![日志详情](docs/images/03-log-detail.png)
+![日志详情](docs/images/1.png)
 
 ---
 

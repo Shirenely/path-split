@@ -16,4 +16,3 @@ build/android/gen/
 build/
 config.json
 **/.bindings-**/
-docs

@@ -149,7 +149,7 @@ func ApplyRelease(setupPath string) error {
 		return err
 	}
 	exeName := filepath.Base(exePath)
-	bat := filepath.Join(filepath.Dir(os.TempDir()), "path-split-apply.bat")
+	bat := filepath.Join(os.TempDir(), "path-split-apply.bat")
 	script := fmt.Sprintf("@echo off\r\n"+
 		":wait\r\n"+
 		"timeout /t 1 /nobreak >nul\r\n"+

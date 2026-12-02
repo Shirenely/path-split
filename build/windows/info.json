@@ -7,9 +7,9 @@
 			"ProductVersion": "1.0.0",
 			"CompanyName": "path-split",
 			"FileDescription": "path-split",
-			"LegalCopyright": "Copyright 2026 path-split",
+			"LegalCopyright": "(c) 2026, path-split",
 			"ProductName": "path-split",
-			"Comments": ""
+			"Comments": "This is a comment"
 		}
 	}
 }

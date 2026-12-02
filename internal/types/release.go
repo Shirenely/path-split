@@ -149,21 +149,21 @@ func ApplyRelease(setupPath string) error {
 		return err
 	}
 	exeName := filepath.Base(exePath)
-
+	installDir := filepath.Dir(exePath) // 原安装目录，例如 D:\path-split
 	quote := func(s string) string {
 		return strings.ReplaceAll(s, "'", "''")
 	}
-	// 不生成 bat，避免 "The batch file cannot be found"
+	// /S 静默；/D=原目录（必须最后，且不要额外引号）
 	ps := fmt.Sprintf(
 		`$ErrorActionPreference='SilentlyContinue';`+
 			`$proc='%s' -replace '\.exe$','';`+
-			`$setup='%s'; $exe='%s';`+
+			`$setup='%s'; $exe='%s'; $dir='%s';`+
 			`for($i=0;$i -lt 60;$i++){ if(-not (Get-Process -Name $proc -EA SilentlyContinue)){break}; Start-Sleep -Seconds 1 };`+
 			`Stop-Process -Name $proc -Force -EA SilentlyContinue;`+
 			`Start-Sleep -Seconds 1;`+
-			`Start-Process -FilePath $setup -ArgumentList '/S' -Wait;`+
+			`Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$dir") -Wait;`+
 			`if(Test-Path -LiteralPath $exe){ Start-Process -FilePath $exe }`,
-		quote(exeName), quote(setupPath), quote(exePath),
+		quote(exeName), quote(setupPath), quote(exePath), quote(installDir),
 	)
 	cmd := exec.Command(
 		"powershell.exe",
@@ -172,7 +172,10 @@ func ApplyRelease(setupPath string) error {
 		"-WindowStyle", "Hidden",
 		"-Command", ps,
 	)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	cmd.SysProcAttr = &syscall.SysProcAttr{
+		HideWindow:    true,
+		CreationFlags: 0x00000008 | 0x08000000,
+	}
 	return cmd.Start()
 }
 

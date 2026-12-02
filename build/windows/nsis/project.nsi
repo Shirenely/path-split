@@ -33,6 +33,9 @@
 ####
 ## Include the wails tools
 ####
+# 用户目录安装，更新时少弹 UAC（接近 DBX）
+!define WAILS_INSTALL_SCOPE "user"
+!define REQUEST_EXECUTION_LEVEL "user"
 !include "wails_tools.nsh"
 
 # The version information for this two must consist of 4 parts

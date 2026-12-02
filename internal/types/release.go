@@ -184,7 +184,7 @@ func DownloadRelease(url string, onProgress ProgressFunc) (DownloadResult, error
 	return result, nil
 }
 
-// ApplyRelease 拉起自身子进程做更新（不用 bat/ps1，避免无日志、不重启）
+// ApplyRelease 复制一份 updater 到 Temp 再启动，避免占用安装目录的 path-split.exe
 // 子进程参数：--apply-update <setupPath> <parentPid> <installDir>
 func ApplyRelease(setupPath string) error {
 	setupPath = strings.TrimSpace(setupPath)
@@ -202,13 +202,21 @@ func ApplyRelease(setupPath string) error {
 	if err != nil {
 		return err
 	}
+
+	// 必须从 Temp 跑 updater，否则 NSIS 无法覆盖 D:\path-split\path-split.exe
+	updater := filepath.Join(os.TempDir(), "path-split-updater.exe")
+	if err := copyFile(exePath, updater); err != nil {
+		return fmt.Errorf("复制更新进程失败: %w", err)
+	}
+
 	cmd := exec.Command(
-		exePath,
+		updater,
 		"--apply-update",
 		setupPath,
 		strconv.Itoa(os.Getpid()),
 		filepath.Dir(exePath),
 	)
+	cmd.Dir = os.TempDir()
 	cmd.SysProcAttr = &syscall.SysProcAttr{
 		HideWindow: true,
 		// CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB
@@ -229,7 +237,7 @@ func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
 		_, _ = fmt.Fprintf(f, time.Now().Format("15:04:05")+" "+format+"\n", args...)
 	}
 
-	logf("updater start setup=%s pid=%s dir=%s", setupPath, parentPidStr, installDir)
+	logf("updater start setup=%s pid=%s dir=%s self=%d", setupPath, parentPidStr, installDir, os.Getpid())
 	parentPid, _ := strconv.Atoi(parentPidStr)
 	for i := 0; i < 90; i++ {
 		if parentPid > 0 && !pidAlive(parentPid) {
@@ -238,7 +246,12 @@ func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
 		time.Sleep(time.Second)
 	}
 	logf("parent exited")
-	time.Sleep(time.Second)
+
+	// 清掉安装目录里残留的 path-split.exe（托盘等）；不会误杀 Temp 里的 updater
+	kill := exec.Command("taskkill", "/F", "/IM", "path-split.exe", "/T")
+	kill.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	_ = kill.Run()
+	time.Sleep(2 * time.Second)
 
 	exe := filepath.Join(installDir, "path-split.exe")
 
@@ -266,6 +279,23 @@ func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
 		return
 	}
 	logf("restarted ok")
+}
+
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0755)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	if _, err := io.Copy(out, in); err != nil {
+		return err
+	}
+	return out.Close()
 }
 
 func pidAlive(pid int) bool {

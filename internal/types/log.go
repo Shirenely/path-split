@@ -2,12 +2,12 @@ package types
 
 import (
 	"fmt"
-	"github.com/wailsapp/wails/v3/pkg/application"
 	"net/http"
-	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 type Log struct {
@@ -33,16 +33,18 @@ type LogColumn struct {
 	ResponseStatus string `json:"responseStatus"`
 }
 
+const maxLogs = 500
+
 var Logs []Log
 var logId int
 var mu sync.Mutex
 
 func GetLogColumns() []LogColumn {
-	sort.Slice(Logs, func(i, j int) bool {
-		return Logs[i].Time > Logs[j].Time
-	})
-	var logColumns []LogColumn
-	for _, log := range Logs {
+	mu.Lock()
+	defer mu.Unlock()
+	logColumns := make([]LogColumn, 0, len(Logs))
+	for i := len(Logs) - 1; i >= 0; i-- { // 新的在前，避免每次全量 sort
+		log := Logs[i]
 		logColumns = append(logColumns, LogColumn{
 			ID:             log.ID,
 			Time:           log.Time,
@@ -53,7 +55,6 @@ func GetLogColumns() []LogColumn {
 			ResponseStatus: log.ResponseStatus,
 		})
 	}
-
 	return logColumns
 }
 
@@ -77,6 +78,9 @@ func Info(log Log) {
 		ResponseStatus: log.ResponseStatus,
 	}
 	Logs = append(Logs, log)
+	if len(Logs) > maxLogs {
+		Logs = Logs[len(Logs)-maxLogs:]
+	}
 	mu.Unlock()
 	if app := application.Get(); app != nil {
 		app.Event.Emit("log:updated", column)
@@ -84,6 +88,8 @@ func Info(log Log) {
 }
 
 func DetailInfo(id int) (Log, error) {
+	mu.Lock()
+	defer mu.Unlock()
 	for _, log := range Logs {
 		if log.ID == id {
 			return log, nil

@@ -3,6 +3,7 @@ package types
 import (
 	"bytes"
 	"compress/gzip"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -22,10 +23,14 @@ type route struct {
 	mapping string
 	handle  http.Handler
 }
+
+const maxLogBody = 64 << 10 // 日志最多保留 64KB，避免大响应拖死 UI
+
 type statusWriter struct {
 	http.ResponseWriter
 	status int
 	body   bytes.Buffer
+	full   bool // 是否已截断
 }
 
 func (sw *statusWriter) WriteHeader(status int) {
@@ -37,8 +42,28 @@ func (sw *statusWriter) Write(b []byte) (int, error) {
 	if sw.status == 0 {
 		sw.status = http.StatusOK
 	}
-	sw.body.Write(b)
+	// 只缓存前 maxLogBody，真实响应仍完整写出
+	if !sw.full {
+		remain := maxLogBody - sw.body.Len()
+		if remain > 0 {
+			if len(b) <= remain {
+				sw.body.Write(b)
+			} else {
+				sw.body.Write(b[:remain])
+				sw.full = true
+			}
+		} else {
+			sw.full = true
+		}
+	}
 	return sw.ResponseWriter.Write(b)
+}
+
+func truncateLogText(s string) string {
+	if len(s) <= maxLogBody {
+		return s
+	}
+	return s[:maxLogBody] + "\n...[truncated]"
 }
 
 func decodeResponseBody(sw *statusWriter) string {
@@ -46,22 +71,32 @@ func decodeResponseBody(sw *statusWriter) string {
 	if len(raw) == 0 {
 		return ""
 	}
+	// 二进制资源不进日志正文
+	ct := strings.ToLower(sw.Header().Get("Content-Type"))
+	if strings.HasPrefix(ct, "image/") ||
+		strings.HasPrefix(ct, "audio/") ||
+		strings.HasPrefix(ct, "video/") ||
+		strings.HasPrefix(ct, "font/") ||
+		strings.Contains(ct, "octet-stream") {
+		return "[binary " + ct + "]"
+	}
+
 	enc := strings.ToLower(sw.Header().Get("Content-Encoding"))
 	isGzip := strings.Contains(enc, "gzip") ||
 		(len(raw) > 2 && raw[0] == 0x1f && raw[1] == 0x8b)
 	if isGzip {
 		gr, err := gzip.NewReader(bytes.NewReader(raw))
 		if err != nil {
-			return string(raw)
+			return truncateLogText(string(raw))
 		}
 		defer gr.Close()
-		plain, err := io.ReadAll(gr)
-		if err != nil {
-			return string(raw)
+		plain, err := io.ReadAll(io.LimitReader(gr, maxLogBody+1))
+		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+			return truncateLogText(string(raw))
 		}
-		return string(plain)
+		return truncateLogText(string(plain))
 	}
-	return string(raw)
+	return truncateLogText(string(raw))
 }
 
 func readRequestBody(r *http.Request) string {
@@ -72,16 +107,11 @@ func readRequestBody(r *http.Request) string {
 
 	if r.Body != nil {
 		defer r.Body.Close()
-		plain, err := io.ReadAll(r.Body)
-		if err != nil {
-			r.Body = io.NopCloser(bytes.NewReader(plain))
-		} else {
-			r.Body = io.NopCloser(bytes.NewReader(plain))
-			if len(plain) > 0 {
-				parts = append(parts, "body="+string(plain))
-			} else {
-				parts = append(parts, string(plain))
-			}
+		plain, err := io.ReadAll(io.LimitReader(r.Body, maxLogBody))
+		// 读完限长后把原 body 补回（截断场景下后续 handler 也只拿到限长内容；大上传本就不该全进日志）
+		r.Body = io.NopCloser(bytes.NewReader(plain))
+		if err == nil && len(plain) > 0 {
+			parts = append(parts, "body="+truncateLogText(string(plain)))
 		}
 	}
 	return strings.Join(parts, "\n")

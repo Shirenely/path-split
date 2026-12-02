@@ -14,12 +14,21 @@ export const GetLog = async (id :number)=>{
     detailData.value = res.Data
 }
 
-export function formatBody(raw:unknown):string{
-    if (raw === null || raw === undefined) return "-"
-    const s = String(raw)
+const MAX_DETAIL_CHARS = 20_000
+
+export function formatBody(raw: unknown): string {
+    if (raw === null || raw === undefined || raw === "") return "-"
+    let s = String(raw)
+    // 超大正文先截断，避免弹窗卡顿
+    let truncated = false
+    if (s.length > MAX_DETAIL_CHARS) {
+        s = s.slice(0, MAX_DETAIL_CHARS)
+        truncated = true
+    }
     try {
-        return JSON.stringify(JSON.parse(s), null, 2)
-    } catch (e) {
-        return s
+        const pretty = JSON.stringify(JSON.parse(s), null, 2)
+        return truncated ? pretty + "\n...[truncated]" : pretty
+    } catch {
+        return truncated ? s + "\n...[truncated]" : s
     }
 }

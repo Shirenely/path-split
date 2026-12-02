@@ -129,22 +129,23 @@ jobs:
         run: |
           set -e
           TAG="${GITHUB_REF_NAME}"
-          PREV="${git describe --tags --abbrev=0 ${TAG}^" 2>/dev/null || turn)
+          PREV="$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)"
           if [ -n "$PREV" ]; then
-            RANGE="${PREV}..${TAG}"
-            TITLE="## 更新日志 (${PREV -> ${TAG})"
+          RANGE="${PREV}..${TAG}"
+          TITLE="## 更新内容 (${PREV} -> ${TAG})"
           else
-            RANGE="${TAG}"
-            TITLE="## 更新日志 (${TAG})"
+          RANGE="${TAG}"
+          TITLE="## 更新内容 (${TAG})"
           fi
           {
             echo "$TITLE"
             echo
             git log --pretty=format:"- %s (%h)" $RANGE
             echo
+            echo
             if [ -n "$PREV" ]; then
-              echo "**Full Changelog**": https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
-            fi
+            echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
+                                        fi
           } > release-notes.md
           cat release-notes.md
 

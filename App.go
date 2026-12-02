@@ -11,6 +11,7 @@ type App struct{}
 
 func init() {
 	application.RegisterEvent[types.LogColumn]("log:updated")
+	application.RegisterEvent[types.DownloadProgress]("release:progress")
 }
 func (app *App) SaveConfigs(config types.ConfigData) utils.Result[bool] {
 	result, err := types.SaveConfig(config)
@@ -76,7 +77,7 @@ func (app *App) CheckRelease() utils.Result[types.ReleaseInfo] {
 }
 
 func (app *App) DownloadRelease(url string) utils.Result[types.DownloadResult] {
-	result, err := types.DownloadRelease(url)
+	result, err := types.DownloadRelease(url, emitUpdateProgress)
 	if err != nil {
 		return utils.Error[types.DownloadResult](4001, "下载失败: "+err.Error())
 	}
@@ -85,12 +86,32 @@ func (app *App) DownloadRelease(url string) utils.Result[types.DownloadResult] {
 }
 
 func (app *App) ApplyRelease(setupPath string) utils.Result[bool] {
+	emitUpdateProgress(types.DownloadProgress{
+		Stage:   "install",
+		Message: "开始安装更新",
+		Percent: 10,
+	})
 	if err := types.ApplyRelease(setupPath); err != nil {
 		return utils.Error[bool](4001, "准备更新失败: "+err.Error())
 	}
+	emitUpdateProgress(types.DownloadProgress{
+		Stage:   "install",
+		Message: "正在安装,即将重启",
+		Percent: 60,
+	})
 	go func() {
-		time.Sleep(300 * time.Millisecond)
+		time.Sleep(1 * time.Second)
+		emitUpdateProgress(types.DownloadProgress{
+			Stage:   "install",
+			Message: "重启中",
+			Percent: 100,
+		})
+		time.Sleep(1 * time.Second)
 		application.Get().Quit()
 	}()
-	return utils.Success[bool](true, "正在安装更新，即将重启")
+	return utils.Success[bool](true, "正在安装并重启")
+}
+
+func emitUpdateProgress(progress types.DownloadProgress) {
+	application.Get().Event.Emit("release:progress", progress)
 }

@@ -13,6 +13,7 @@ declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "log:updated": types$0.LogColumn;
+            "release:progress": types$0.DownloadProgress;
             "time": string;
         }
     }

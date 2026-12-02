@@ -140,6 +140,7 @@
         </div>
       </el-descriptions-item>
     </el-descriptions>
+
   </el-dialog>
 
   <el-dialog v-model="release" title="更新中心" width="80%" :before-close="closeRelease">
@@ -154,6 +155,15 @@
         <pre>{{ releaseData?.releaseNotes }}</pre>
       </el-descriptions-item>
     </el-descriptions>
+
+    <div v-if="updating || isDownload" style="margin-top:16px;">
+      <div style="margin-bottom:8px;">{{ progressMessage }}</div>
+      <div style="margin-bottom:4px;">下载</div>
+      <el-progress :percentage="downloadPercent" :stroke-width="12" />
+      <div style="margin:12px 0 4px;">安装</div>
+      <el-progress :percentage="installPercent" :stroke-width="12" status="success" />
+    </div>
+
     <template #footer>
       <el-button @click="closeRelease">取消</el-button>
       <el-button type="primary" v-if="releaseData?.hasRelease" :loading="isDownload" @click="downloadRelease()">重启并更新</el-button>
@@ -186,7 +196,15 @@ import {
 } from "./api/config.api";
 import {onMounted, onUnmounted} from "vue";
 import {formatBody, GetLog, GetLogList} from "./api/log.api";
-import {closeRelease, isDownload, isLoading, release, releaseData} from "./data/release.data";
+import {
+  closeRelease,
+  downloadPercent,
+  installPercent,
+  isDownload,
+  isLoading, progressMessage,
+  release,
+  releaseData, updating
+} from "./data/release.data";
 import {downloadRelease, openRelease} from "./api/release.api";
 const Method:Record<string,{color:"success" | "info" | "warning" | "danger"}> = {
   GET:{color:'success'},
@@ -231,6 +249,12 @@ onMounted(()=>{
       inactiveText.value = res.listenMessage
     }
   })
+  off = Events.On("release:progress", (event) => {
+    const p = event.data;
+    progressMessage.value = p.message || "";
+    if (p.stage === "download") downloadPercent.value = p.percent || 0;
+    if (p.stage === "install") installPercent.value = p.percent || 0;
+  });
 })
 onUnmounted(() => {
   off?.()

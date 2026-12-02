@@ -1,13 +1,28 @@
-import {isDownload, isLoading, localSetupPath, release, releaseData} from "../data/release.data";
+import {
+    downloadPercent,
+    installPercent,
+    isDownload,
+    isLoading,
+    localSetupPath, progressMessage,
+    release,
+    releaseData, updating
+} from "../data/release.data";
 import {ApplyRelease, CheckRelease, DownloadRelease} from "../../bindings/changeme/app";
 import {ElMessage} from "element-plus";
 
 export const openRelease = async () => {
     isLoading.value = true
     release.value = true
+
+    downloadPercent.value=0
+    installPercent.value=0
+    updating.value=false
+    progressMessage.value = ""
+
     const res = await CheckRelease()
     releaseData.value = res.Data
     isLoading.value = false
+
 }
 
 export const downloadRelease = async () => {

@@ -3,12 +3,13 @@ package main
 import (
 	"changeme/internal/types"
 	"embed"
-	"github.com/wailsapp/wails/v3/pkg/events"
 	"log"
+	"os"
 	"strconv"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 // Wails uses Go's `embed` package to embed the frontend files into the binary.
@@ -36,6 +37,11 @@ func init() {
 // and starts a goroutine that emits a time-based event every second. It subsequently runs the application and
 // logs any error that might occur.
 func main() {
+	// 更新子进程：不启动 UI，只负责静默安装并拉起新版本
+	if len(os.Args) >= 4 && os.Args[1] == "--apply-update" {
+		types.RunApplyUpdate(os.Args[2], os.Args[3], os.Args[4])
+		return
+	}
 
 	// Create a new Wails application by providing the necessary options.
 	// Variables 'Name' and 'Description' are for application metadata.

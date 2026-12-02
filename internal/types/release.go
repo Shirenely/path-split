@@ -16,7 +16,7 @@ import (
 )
 
 var (
-	Version     = "v1.0.4"
+	Version     = "v1.0.3"
 	GitHubOwner = "Shireney"
 	GitHubRepo  = "path-split"
 )
@@ -43,6 +43,14 @@ type DownloadResult struct {
 	FileName string `json:"fileName"`
 	FilePath string `json:"filePath"`
 }
+
+type DownloadProgress struct {
+	Stage   string `json:"stage"`
+	Percent int    `json:"percent"`
+	Message string `json:"message"`
+}
+
+type ProgressFunc func(p DownloadProgress)
 
 // CheckRelease 检查版本
 func CheckRelease() (ReleaseInfo, error) {
@@ -86,25 +94,36 @@ func CheckRelease() (ReleaseInfo, error) {
 	return releaseInfo, nil
 }
 
-func DownloadRelease(url string) (DownloadResult, error) {
+func DownloadRelease(url string, onProgress ProgressFunc) (DownloadResult, error) {
 	result := DownloadResult{}
 	if strings.TrimSpace(url) == "" {
 		return result, errors.New("下载地址为空")
 	}
+	emit := func(percent int, msg string) {
+		if onProgress != nil {
+			if percent < 0 {
+				percent = 0
+			}
+			if percent > 100 {
+				percent = 100
+			}
+			onProgress(DownloadProgress{Stage: "download", Percent: percent, Message: msg})
+		}
+	}
+	emit(0, "开始下载")
 	dir := filepath.Join(os.TempDir(), "path-split-release")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return result, err
 	}
 	name := filepath.Base(strings.Split(url, "?")[0])
 	if name == "" || name == "." || name == "/" {
-		name = "path-split-release.exe"
+		name = "path-split-setup.exe"
 	}
 	dest := filepath.Join(dir, name)
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return result, err
 	}
-	req.Header.Set("Accept", "application/vnd.github.v3+json")
 	req.Header.Set("User-Agent", "path-split")
 	client := &http.Client{Timeout: 15 * time.Minute}
 	resp, err := client.Do(req)
@@ -120,22 +139,52 @@ func DownloadRelease(url string) (DownloadResult, error) {
 	if err != nil {
 		return result, err
 	}
-	_, copyErr := io.Copy(f, resp.Body)
-	closeErr := f.Close()
-	if copyErr != nil || closeErr != nil {
+	total := resp.ContentLength
+	var written int64
+	buf := make([]byte, 32*1024)
+	lastPct := -1
+	for {
+		n, readErr := resp.Body.Read(buf)
+		if n > 0 {
+			if _, werr := f.Write(buf[:n]); werr != nil {
+				_ = f.Close()
+				_ = os.Remove(tmp)
+				return result, werr
+			}
+			written += int64(n)
+			if total > 0 {
+				pct := int(written * 100 / total)
+				if pct != lastPct {
+					lastPct = pct
+					emit(pct, "正在下载")
+				}
+			}
+		}
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			_ = f.Close()
+			_ = os.Remove(tmp)
+			return result, readErr
+		}
+	}
+	if err := f.Close(); err != nil {
 		_ = os.Remove(tmp)
-		return result, errors.New("下载文件时出错")
+		return result, err
 	}
 	_ = os.Remove(dest)
 	if err := os.Rename(tmp, dest); err != nil {
-		_ = os.Remove(dest)
 		return result, err
 	}
+	emit(100, "下载完成")
 	result.FileName = name
 	result.FilePath = dest
 	return result, nil
 }
 
+// ApplyRelease 拉起自身子进程做更新（不用 bat/ps1，避免无日志、不重启）
+// 子进程参数：--apply-update <setupPath> <parentPid> <installDir>
 func ApplyRelease(setupPath string) error {
 	setupPath = strings.TrimSpace(setupPath)
 	if setupPath == "" {
@@ -148,35 +197,78 @@ func ApplyRelease(setupPath string) error {
 	if err != nil {
 		return err
 	}
-	exeName := filepath.Base(exePath)
-	installDir := filepath.Dir(exePath) // 原安装目录，例如 D:\path-split
-	quote := func(s string) string {
-		return strings.ReplaceAll(s, "'", "''")
+	exePath, err = filepath.Abs(exePath)
+	if err != nil {
+		return err
 	}
-	// /S 静默；/D=原目录（必须最后，且不要额外引号）
-	ps := fmt.Sprintf(
-		`$ErrorActionPreference='SilentlyContinue';`+
-			`$proc='%s' -replace '\.exe$','';`+
-			`$setup='%s'; $exe='%s'; $dir='%s';`+
-			`for($i=0;$i -lt 60;$i++){ if(-not (Get-Process -Name $proc -EA SilentlyContinue)){break}; Start-Sleep -Seconds 1 };`+
-			`Stop-Process -Name $proc -Force -EA SilentlyContinue;`+
-			`Start-Sleep -Seconds 1;`+
-			`Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$dir") -Wait;`+
-			`if(Test-Path -LiteralPath $exe){ Start-Process -FilePath $exe }`,
-		quote(exeName), quote(setupPath), quote(exePath), quote(installDir),
-	)
 	cmd := exec.Command(
-		"powershell.exe",
-		"-NoProfile",
-		"-ExecutionPolicy", "Bypass",
-		"-WindowStyle", "Hidden",
-		"-Command", ps,
+		exePath,
+		"--apply-update",
+		setupPath,
+		strconv.Itoa(os.Getpid()),
+		filepath.Dir(exePath),
 	)
 	cmd.SysProcAttr = &syscall.SysProcAttr{
-		HideWindow:    true,
-		CreationFlags: 0x00000008 | 0x08000000,
+		HideWindow: true,
+		// CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB
+		CreationFlags: 0x08000000 | 0x00000200 | 0x01000000,
 	}
 	return cmd.Start()
+}
+
+// RunApplyUpdate 由 main 在 --apply-update 时调用（独立进程，主程序退出后继续）
+func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
+	logPath := filepath.Join(os.TempDir(), "path-split-update.log")
+	logf := func(format string, args ...any) {
+		f, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+		if err != nil {
+			return
+		}
+		defer f.Close()
+		_, _ = fmt.Fprintf(f, time.Now().Format("15:04:05")+" "+format+"\n", args...)
+	}
+
+	logf("updater start setup=%s pid=%s dir=%s", setupPath, parentPidStr, installDir)
+	parentPid, _ := strconv.Atoi(parentPidStr)
+	for i := 0; i < 90; i++ {
+		if parentPid > 0 && !pidAlive(parentPid) {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	logf("parent exited")
+	// 注意：不能 taskkill path-split.exe，会把当前更新进程一并杀掉
+	time.Sleep(time.Second)
+
+	logf("running setup /S /D=%s", installDir)
+	cmd := exec.Command(setupPath, "/S", "/D="+installDir)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	out, err := cmd.CombinedOutput()
+	logf("setup err=%v out=%s", err, strings.TrimSpace(string(out)))
+
+	exe := filepath.Join(installDir, "path-split.exe")
+	if _, err := os.Stat(exe); err != nil {
+		logf("exe missing: %v", err)
+		return
+	}
+	start := exec.Command(exe)
+	start.Dir = installDir
+	if err := start.Start(); err != nil {
+		logf("restart failed: %v", err)
+		return
+	}
+	logf("restarted ok")
+}
+
+func pidAlive(pid int) bool {
+	cmd := exec.Command("tasklist", "/FI", fmt.Sprintf("PID eq %d", pid), "/NH")
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	b, err := cmd.Output()
+	if err != nil {
+		return false
+	}
+	s := string(b)
+	return strings.Contains(s, strconv.Itoa(pid)) && !strings.Contains(strings.ToLower(s), "no tasks")
 }
 
 func compareVersion(current, latest string) int {

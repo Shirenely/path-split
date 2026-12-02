@@ -127,32 +127,36 @@
     </div>
   </el-container>
   <el-dialog align-center v-model="dialogVisible" title="日志详情" width="80%" :before-close="closeDialog">
-    <el-descriptions :column="2" :border="true">
-      <el-descriptions-item align="center" label-width="120" v-for="detail in detailColumn" :key="detail.id" :label="detail.label">
+    <el-descriptions class="log-detail-desc" :column="2" :border="true">
+      <el-descriptions-item
+        align="center"
+        label-width="120"
+        v-for="detail in detailColumn"
+        :key="detail.id"
+        :label="detail.label"
+        :span="detail.value === 'requestBody' || detail.value === 'responseBody' ? 2 : 1"
+      >
         <div class="log-detail-value">
           <el-tag :round="true" v-if="detail.value === 'level'" :type="Level[detailData?.level || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
           <el-tag :round="true" v-else-if="detail.value === 'requestMethod'" :type="Method[detailData?.requestMethod || 'UNKNOWN'].color">{{ detailData?.[detail.value] }}</el-tag>
           <el-tag :round="true" v-else-if="detail.value === 'responseStatus'" :type="(Number(detailData?.responseStatus || 500)) > 400 ? 'danger' : 'success'">{{ detailData?.[detail.value] }}</el-tag>
-          <span v-else-if="detail.value === 'requestBody' || detail.value === 'responseBody' ">
-            <pre class="log-detail-body">{{ formatBody(detailData?.[detail.value]) }} </pre>
-          </span>
-          <span v-else>{{ detailData?.[detail.value] }} </span>
+          <pre v-else-if="detail.value === 'requestBody' || detail.value === 'responseBody'" class="log-detail-body">{{ formatBody(detailData?.[detail.value]) }}</pre>
+          <span v-else>{{ detailData?.[detail.value] }}</span>
         </div>
       </el-descriptions-item>
     </el-descriptions>
-
   </el-dialog>
 
   <el-dialog v-model="release" title="更新中心" width="80%" :before-close="closeRelease">
-    <el-descriptions :column="2" :border="true">
+    <el-descriptions class="release-desc" :column="2" label-width="120" :border="true">
       <el-descriptions-item label="当前版本">
         <el-tag type="success">{{ releaseData?.currentVersion }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item label="最新版本">
         <el-tag type="primary">{{ releaseData?.latestVersion }}</el-tag>
       </el-descriptions-item>
-      <el-descriptions-item label="更新日志" v-loading="isLoading">
-        <pre>{{ releaseData?.releaseNotes }}</pre>
+      <el-descriptions-item label="更新日志" :span="2" v-loading="isLoading">
+        <pre class="release-notes">{{ releaseData?.releaseNotes || '暂无' }}</pre>
       </el-descriptions-item>
     </el-descriptions>
 
@@ -160,8 +164,6 @@
       <div style="margin-bottom:8px;">{{ progressMessage }}</div>
       <div style="margin-bottom:4px;">下载</div>
       <el-progress :percentage="downloadPercent" :stroke-width="12" />
-      <div style="margin:12px 0 4px;">安装</div>
-      <el-progress :percentage="installPercent" :stroke-width="12" status="success" />
     </div>
 
     <template #footer>
@@ -169,6 +171,7 @@
       <el-button type="primary" v-if="releaseData?.hasRelease" :loading="isDownload" @click="downloadRelease()">重启并更新</el-button>
     </template>
   </el-dialog>
+  <LoadingColor :is-loading="isLoading" />
 </template>
 
 <script setup lang="ts">
@@ -317,9 +320,25 @@ onUnmounted(() => {
 .log-detail-value {
   max-width: 100%;
   max-height: 240px;
-  word-break: break-all;
   overflow: auto;
   font-size: 14px;
+  text-align: left;
+}
+.log-detail-body{
+  margin: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  text-align: left;
+}
+.log-detail-desc :deep(.el-descriptions__table){
+  table-layout: fixed;
+  width: 100%;
+}
+.log-detail-desc :deep(.el-descriptions__content){
+  overflow: hidden;
 }
 :deep(.el-dialog){
   margin-top: 5vh;
@@ -327,15 +346,27 @@ onUnmounted(() => {
   max-height: 70vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 :deep(.el-dialog .el-dialog__body){
   flex: 1;
   min-height: 0;
-  display: flex;
-  padding:1rem 20px;
+  overflow: auto;
+  padding: 1rem 20px;
 }
-.log-detail-body{
-  text-align: left;
+.release-desc :deep(.el-descriptions__table){
+  table-layout: fixed;
+  width: 100%;
+}
+.release-notes{
+  margin: 0;
+  max-width: 100%;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-family: inherit;
 }
 
 </style>

@@ -5,6 +5,7 @@ import {ref} from "vue";
 
 export const activeText = ref<string>("运行中")
 export const inactiveText = ref<string>("未启动")
+export const loadingStatus = ref<boolean>(false)
 
 export const SaveConfig = async ()=>{
     const configData = {
@@ -21,6 +22,7 @@ export const SaveConfig = async ()=>{
 }
 
 export const LoadConfig = async ()=>{
+    loadingStatus.value = true
     const res = await LoadConfigs()
     if (res.Code !== 200){
         ElMessage.error(res.Message)
@@ -28,9 +30,11 @@ export const LoadConfig = async ()=>{
     formData.value = res.Data?.configs || []
     count.value = res.Data?.listenPort || 0
     await GetListen()
+    loadingStatus.value = false
 }
 
 export const StartListen = async ()=>{
+    loadingStatus.value = true
     const res = await Start({listenPort: count.value, configs: formData.value})
     if (res.Code !== 200){
         ElMessage.error(res.Message)
@@ -40,9 +44,11 @@ export const StartListen = async ()=>{
         activeText.value = res.Data?.listenMessage || ""
     }
     await GetListen()
+    loadingStatus.value = false
 }
 
 export const Stop = async ()=>{
+    loadingStatus.value = true
     const res = await Close()
     if (res.Code !== 200){
         ElMessage.error(res.Data?.listenMessage || "")
@@ -51,6 +57,7 @@ export const Stop = async ()=>{
         start.value = res.Data?.listenStatus || false
         inactiveText.value = res.Data?.listenMessage || ""
     }
+    loadingStatus.value = false
 }
 
 export const GetListen = async ()=>{

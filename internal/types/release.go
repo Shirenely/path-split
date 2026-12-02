@@ -149,23 +149,29 @@ func ApplyRelease(setupPath string) error {
 		return err
 	}
 	exeName := filepath.Base(exePath)
-	bat := filepath.Join(os.TempDir(), "path-split-apply.bat")
-	script := fmt.Sprintf("@echo off\r\n"+
-		":wait\r\n"+
-		"timeout /t 1 /nobreak >nul\r\n"+
-		"tasklist /FI \"IMAGENAME eq %s\" | find /I \"%s\" >nul\r\n"+
-		"if not errorlevel 1 goto wait\r\n"+
-		"taskkill /F /IM %s /T >nul 2>&1\r\n"+
-		"timeout /t 1 /nobreak >nul\r\n"+
-		"start /wait \"\" \"%s\" /S\r\n"+
-		"if exist \"%s\" start \"\" \"%s\"\r\n"+
-		"del \"%%~f0\"\r\n",
-		exeName, exeName, exeName, setupPath, exePath, exePath,
-	)
-	if err := os.WriteFile(bat, []byte(script), 0644); err != nil {
-		return err
+
+	quote := func(s string) string {
+		return strings.ReplaceAll(s, "'", "''")
 	}
-	cmd := exec.Command("cmd.exe", "/C", "start", "", "/min", bat)
+	// 不生成 bat，避免 "The batch file cannot be found"
+	ps := fmt.Sprintf(
+		`$ErrorActionPreference='SilentlyContinue';`+
+			`$proc='%s' -replace '\.exe$','';`+
+			`$setup='%s'; $exe='%s';`+
+			`for($i=0;$i -lt 60;$i++){ if(-not (Get-Process -Name $proc -EA SilentlyContinue)){break}; Start-Sleep -Seconds 1 };`+
+			`Stop-Process -Name $proc -Force -EA SilentlyContinue;`+
+			`Start-Sleep -Seconds 1;`+
+			`Start-Process -FilePath $setup -ArgumentList '/S' -Wait;`+
+			`if(Test-Path -LiteralPath $exe){ Start-Process -FilePath $exe }`,
+		quote(exeName), quote(setupPath), quote(exePath),
+	)
+	cmd := exec.Command(
+		"powershell.exe",
+		"-NoProfile",
+		"-ExecutionPolicy", "Bypass",
+		"-WindowStyle", "Hidden",
+		"-Command", ps,
+	)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return cmd.Start()
 }

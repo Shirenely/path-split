@@ -144,7 +144,6 @@ jobs:
             echo
             echo
             if [ -n "$PREV" ]; then
-            echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
           fi
           } > release-notes.md
           cat release-notes.md

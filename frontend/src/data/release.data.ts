@@ -11,7 +11,7 @@ export const release = ref<boolean>(false)
 export const releaseData = ref<ReleaseInfo>()
 export const isDownload = ref<boolean>(false)
 export const localSetupPath = ref<string>("")
-
+export const isLoading = ref<boolean>(false)
 export const closeRelease = async () => {
     release.value = false
 }

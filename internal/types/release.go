@@ -150,18 +150,18 @@ func ApplyRelease(setupPath string) error {
 	}
 	exeName := filepath.Base(exePath)
 	bat := filepath.Join(filepath.Dir(os.TempDir()), "path-split-apply.bat")
-	script := fmt.Sprintf(`@echo off
-	setlocal
-	rem 等待主程序退出
-	:wait
-	timeout /t 1 /nobreak >nul
-	tasklist /FI "IMAGENAME eq %s" | find /I "%s" >nul
-	if not errorlevel 1 goto wait
-	rem 等待安装结束再启动
-	start /wait "" "%s" /S
-	if exist "%s" Start "" "%s"
-	del "%%~f0"
-`, exeName, exeName, setupPath, exePath, exePath)
+	script := fmt.Sprintf("@echo off\r\n"+
+		":wait\r\n"+
+		"timeout /t 1 /nobreak >nul\r\n"+
+		"tasklist /FI \"IMAGENAME eq %s\" | find /I \"%s\" >nul\r\n"+
+		"if not errorlevel 1 goto wait\r\n"+
+		"taskkill /F /IM %s /T >nul 2>&1\r\n"+
+		"timeout /t 1 /nobreak >nul\r\n"+
+		"start /wait \"\" \"%s\" /S\r\n"+
+		"if exist \"%s\" start \"\" \"%s\"\r\n"+
+		"del \"%%~f0\"\r\n",
+		exeName, exeName, exeName, setupPath, exePath, exePath,
+	)
 	if err := os.WriteFile(bat, []byte(script), 0644); err != nil {
 		return err
 	}

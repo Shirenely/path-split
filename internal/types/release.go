@@ -84,9 +84,10 @@ func CheckRelease() (ReleaseInfo, error) {
 	releaseInfo.LatestVersion = latest
 	releaseInfo.ReleaseNotes = strings.TrimSpace(release.Body)
 	releaseInfo.HasRelease = compareVersion(releaseInfo.CurrentVersion, releaseInfo.LatestVersion) > 0
+	// 自动更新用便携 exe（无需 UAC）；不要用 setup（machine 安装包会要求提权导致静默失败）
 	for _, asset := range release.Assets {
 		name := strings.ToLower(asset.Name)
-		if strings.Contains(name, "setup") && strings.Contains(name, ".exe") {
+		if strings.HasSuffix(name, ".exe") && strings.Contains(name, "windows-amd64") && !strings.Contains(name, "setup") {
 			releaseInfo.DownloadURL = asset.BrowserDownloadURL
 			break
 		}
@@ -237,16 +238,38 @@ func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
 		time.Sleep(time.Second)
 	}
 	logf("parent exited")
-	// 注意：不能 taskkill path-split.exe，会把当前更新进程一并杀掉
 	time.Sleep(time.Second)
 
-	logf("running setup /S /D=%s", installDir)
-	cmd := exec.Command(setupPath, "/S", "/D="+installDir)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-	out, err := cmd.CombinedOutput()
-	logf("setup err=%v out=%s", err, strings.TrimSpace(string(out)))
-
 	exe := filepath.Join(installDir, "path-split.exe")
+	bak := exe + ".old"
+
+	// 便携包：直接覆盖原目录 exe（不走 NSIS，避免 elevation）
+	if strings.Contains(strings.ToLower(filepath.Base(setupPath)), "setup") {
+		logf("running setup /S /D=%s", installDir)
+		cmd := exec.Command(setupPath, "/S", "/D="+installDir)
+		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+		out, err := cmd.CombinedOutput()
+		logf("setup err=%v out=%s", err, strings.TrimSpace(string(out)))
+		if err != nil {
+			logf("setup failed, abort restart")
+			return
+		}
+	} else {
+		logf("replace exe: %s -> %s", setupPath, exe)
+		_ = os.Remove(bak)
+		if err := os.Rename(exe, bak); err != nil {
+			logf("rename old exe failed: %v", err)
+			return
+		}
+		if err := copyFile(setupPath, exe); err != nil {
+			logf("copy new exe failed: %v", err)
+			_ = os.Rename(bak, exe) // 回滚
+			return
+		}
+		_ = os.Remove(bak)
+		logf("replace ok")
+	}
+
 	if _, err := os.Stat(exe); err != nil {
 		logf("exe missing: %v", err)
 		return
@@ -258,6 +281,23 @@ func RunApplyUpdate(setupPath, parentPidStr, installDir string) {
 		return
 	}
 	logf("restarted ok")
+}
+
+func copyFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0755)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	if _, err := io.Copy(out, in); err != nil {
+		return err
+	}
+	return out.Close()
 }
 
 func pidAlive(pid int) bool {

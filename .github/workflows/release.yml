@@ -72,7 +72,8 @@ jobs:
           # windows info.json
           sed -i "s/\"file_version\": \".*\"/\"file_version\": \"$VER\"/" build/windows/info.json
           sed -i "s/\"ProductVersion\": \".*\"/\"ProductVersion\": \"$VER\"/" build/windows/info.json
-          sed -i "s/^[[:space:]]*Version[[:space:]]*=[[:space:]]*\".*\"/Version = \"v$VER\"/" internal/types/release.go
+          sed -i "s/Version[[:space:]]*=[[:space:]]*\"[^\"]*\"/Version = \"v${VER}\"/" internal/types/release.go
+          grep -n "Version" internal/types/release.go | head -n 3
           echo "VERSION=$VER" >> "$GITHUB_ENV"
 
       - name: Install frontend deps

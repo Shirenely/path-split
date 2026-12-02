@@ -128,7 +128,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          TAG="{GITHUB_REF_NAME}"
+          TAG="${GITHUB_REF_NAME}"
           PREV="${git describe --tags --abbrev=0 ${TAG}^" 2>/dev/null || turn)
           if [ -n "$PREV" ]; then
             RANGE="${PREV}..${TAG}"

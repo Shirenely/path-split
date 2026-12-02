@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -70,6 +72,7 @@ jobs:
           # windows info.json
           sed -i "s/\"file_version\": \".*\"/\"file_version\": \"$VER\"/" build/windows/info.json
           sed -i "s/\"ProductVersion\": \".*\"/\"ProductVersion\": \"$VER\"/" build/windows/info.json
+          sed -i "s/^[[:space:]]*Version[[:space:]]*=[[:space:]]*\".*\"/Version = \"v$VER\"/" internal/types/release.go
           echo "VERSION=$VER" >> "$GITHUB_ENV"
 
       - name: Install frontend deps
@@ -120,12 +123,38 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      - name: Generate changelog from commits
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -e
+          TAG="{GITHUB_REF_NAME}"
+          PREV="${git describe --tags --abbrev=0 ${TAG}^" 2>/dev/null || turn)
+          if [ -n "$PREV" ]; then
+            RANGE="${PREV}..${TAG}"
+            TITLE="## 更新日志 (${PREV -> ${TAG})"
+          else
+            RANGE="${TAG}"
+            TITLE="## 更新日志 (${TAG})"
+          fi
+          {
+            echo "$TITLE"
+            echo
+            git log --pretty=format:"- %s (%h)" $RANGE
+            echo
+            if [ -n "$PREV" ]; then
+              echo "**Full Changelog**": https://github.com/${GITHUB_REPOSITORY}/compare/${PREV}...${TAG}"
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
+          body_path: release-notes.md
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}

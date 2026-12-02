@@ -148,18 +148,25 @@ func ApplyRelease(setupPath string) error {
 	if err != nil {
 		return err
 	}
-	bat := filepath.Join(filepath.Dir(exePath), "path-split-apply.bat")
+	exeName := filepath.Base(exePath)
+	bat := filepath.Join(filepath.Dir(os.TempDir()), "path-split-apply.bat")
 	script := fmt.Sprintf(`@echo off
-	timeout /t 2 /nobreak >nul
-	"%s" /S
-	if exist "%s" start "" "%s"
-del "%%~f0"
-`, setupPath, exePath, exePath)
+	setlocal
+	rem 等待主程序退出
+	:wait
+	timeout /t 1 /nobreak >nul
+	tasklist /FI "IMAGENAME eq %s" | find /I "%s" >nul
+	if not errorlevel 1 goto wait
+	rem 等待安装结束再启动
+	start /wait "" "%s" /S
+	if exist "%s" Start "" "%s"
+	del "%%~f0"
+`, exeName, exeName, setupPath, exePath, exePath)
 	if err := os.WriteFile(bat, []byte(script), 0644); err != nil {
 		return err
 	}
-	cmd := exec.Command("cmd.exe", "/c", bat)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+	cmd := exec.Command("cmd.exe", "/C", "start", "", "/min", bat)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return cmd.Start()
 }
 
